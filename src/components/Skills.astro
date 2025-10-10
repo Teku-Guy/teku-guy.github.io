@@ -1,0 +1,40 @@
+---
+import Section from './ui/Section.astro';
+import Container from './ui/Container.astro';
+import Card from './ui/Card.astro';
+import SectionTitle from './ui/SectionTitle.astro';
+import Button from './ui/Button.astro';
+import { Download } from 'lucide-react';
+import { SKILLS } from '@/lib/constants';
+---
+
+<Section id="skills">
+  <Container size="md">
+    <SectionTitle>Resume</SectionTitle>
+    
+    <div class="grid md:grid-cols-2 gap-8 mb-12">
+      {SKILLS.map((category) => (
+        <Card>
+          <h3 class="text-2xl font-semibold mb-6">{category.title}</h3>
+          <p class="text-text-secondary leading-relaxed">
+            {category.skills.join(', ')}
+          </p>
+        </Card>
+      ))}
+    </div>
+    
+    <!-- Download Resume Button -->
+    <div class="text-center">
+      <Button 
+        variant="secondary" 
+        size="lg" 
+        href="/resume.pdf" 
+        download 
+        target="_blank"
+      >
+        <Download size={20} />
+        Download Full Resume
+      </Button>
+    </div>
+  </Container>
+</Section>

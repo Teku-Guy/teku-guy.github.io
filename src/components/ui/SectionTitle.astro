@@ -1,0 +1,24 @@
+---
+interface Props {
+  class?: string;
+  align?: 'left' | 'center' | 'right';
+}
+
+const { class: className, align = 'center' } = Astro.props;
+
+const alignments = {
+  left: 'text-left',
+  center: 'text-center',
+  right: 'text-right',
+};
+---
+
+<h2 
+  class:list={[
+    "text-4xl md:text-5xl font-semibold mb-12",
+    alignments[align],
+    className
+  ]}
+>
+  <slot />
+</h2>

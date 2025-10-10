@@ -1,0 +1,30 @@
+---
+import Section from './ui/Section.astro';
+import Container from './ui/Container.astro';
+import Card from './ui/Card.astro';
+import { ABOUT_TEXT } from '@/lib/constants';
+---
+
+<Section id="about">
+  <Container size="lg">
+    <Card>
+      <h2 class="text-4xl md:text-5xl font-semibold mb-8 text-center">About Me</h2>
+      
+      <div class="space-y-6 text-text-secondary text-lg leading-relaxed">
+        <p>{ABOUT_TEXT.intro}</p>
+        <p>{ABOUT_TEXT.education}</p>
+        <p>
+          {ABOUT_TEXT.cta}{' '}
+          <a 
+            href="https://github.com/teku-guy" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            class="text-text-primary hover:text-text-secondary underline transition-colors"
+          >
+            GitHub
+          </a>.
+        </p>
+      </div>
+    </Card>
+  </Container>
+</Section>

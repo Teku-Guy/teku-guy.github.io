@@ -1,0 +1,22 @@
+---
+import Section from './ui/Section.astro';
+import Container from './ui/Container.astro';
+import SectionTitle from './ui/SectionTitle.astro';
+import ProjectCard from './ProjectCard.astro';
+import portfolioData from '../data/portfolio.json';
+import type { Project } from '../types/index';
+
+const projects = portfolioData as Project[];
+---
+
+<Section id="portfolio">
+  <Container size="xl">
+    <SectionTitle>Portfolio</SectionTitle>
+    
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {projects.map((project) => (
+        <ProjectCard project={project} />
+      ))}
+    </div>
+  </Container>
+</Section>

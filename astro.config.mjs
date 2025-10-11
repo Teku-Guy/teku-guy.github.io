@@ -1,17 +1,21 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
-import tailwind from '@astrojs/tailwind';
+import tailwindcss from '@tailwindcss/postcss';
 
 export default defineConfig({
   site: 'https://teku-guy.github.io',
   base: '/',
   integrations: [
     react(),
-    tailwind()
   ],
   output: 'static',
   vite: {
+    css: {
+      postcss: {
+        plugins: [tailwindcss()],
+      },
+    },
     ssr: {
       noExternal: ['lucide-react'],
     },

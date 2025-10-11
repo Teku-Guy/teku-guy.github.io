@@ -1,7 +1,5 @@
-/* Base Tailwind directives */
-@import "tailwindcss/base";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities";
+/* Import Tailwind CSS v4 with theme configuration */
+@import "./tailwind.css";
 
 @layer base {
   html {
@@ -9,7 +7,7 @@
   }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: var(--font-family-sans);
     overflow-x: hidden;
     background: linear-gradient(
       to bottom right,
@@ -20,47 +18,6 @@
     background-attachment: fixed;
     color: #ffffff;
     min-height: 100vh;
-  }
-}
-
-/* CSS Variables for Design System */
-:root {
-  --color-background-primary: #0f1419;
-  --color-background-secondary: #1a1520;
-  --color-background-tertiary: #2d1b2e;
-
-  --color-surface: #1a1520;
-  --color-surface-hover: rgba(255, 255, 255, 0.05);
-
-  --color-border: rgba(255, 255, 255, 0.1);
-  --color-border-hover: rgba(255, 255, 255, 0.2);
-
-  --color-text-primary: #ffffff;
-  --color-text-secondary: #d1d5db;
-  --color-text-muted: #9ca3af;
-
-  --color-accent-primary: #8b5cf6;
-  --color-accent-secondary: #ec4899;
-}
-
-/* Custom Keyframes */
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slide-up {
-  from {
-    transform: translateY(20px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
   }
 }
 

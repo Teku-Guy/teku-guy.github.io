@@ -1,10 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  /* Colors */
+  /* ========================================================================
+     LIQUID GLASS COLOR SYSTEM
+     ======================================================================== */
+
+  /* Glass Surfaces */
+  --color-surface-glass: rgba(26, 21, 32, 0.7);
+  --color-surface-glass-alt: rgba(45, 27, 46, 0.5);
+  --color-specular: rgba(255, 255, 255, 0.2);
+
+  /* Text on Glass (high contrast) */
+  --color-text-on-glass: rgba(255, 255, 255, 0.95);
+  --color-text-on-glass-secondary: rgba(255, 255, 255, 0.7);
+  --color-text-on-glass-muted: rgba(255, 255, 255, 0.5);
+
+  /* Base backgrounds */
   --color-background-primary: #0f1419;
   --color-background-secondary: #1a1520;
   --color-background-tertiary: #2d1b2e;
+
+  /* Legacy support */
   --color-surface: #1a1520;
   --color-surface-hover: rgba(255, 255, 255, 0.05);
   --color-border: rgba(255, 255, 255, 0.1);
@@ -12,18 +28,86 @@
   --color-text-primary: #ffffff;
   --color-text-secondary: #d1d5db;
   --color-text-muted: #9ca3af;
-  --color-accent-primary: #8b5cf6;
-  --color-accent-secondary: #ec4899;
 
-  /* Font Family */
-  --font-family-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Accents */
+  --color-accent-primary: #a78bfa;
+  --color-accent-secondary: #f472b6;
+  --color-accent-soft: rgba(167, 139, 250, 0.15);
 
-  /* Animations */
-  --animate-fade-in: fade-in 0.5s ease-in-out;
-  --animate-slide-up: slide-up 0.5s ease-out;
-  --animate-bounce-slow: bounce 2s infinite;
+  /* ========================================================================
+     ELEVATION TOKENS (Glass Depth System)
+     ======================================================================== */
 
-  /* Keyframes */
+  /* e1: Minimal glass */
+  --e1-blur: 8px;
+  --e1-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --e1-ring: 1px solid rgba(255, 255, 255, 0.1);
+  --e1-tint: 0.08;
+
+  /* e2: Standard glass */
+  --e2-blur: 16px;
+  --e2-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  --e2-ring: 1px solid rgba(255, 255, 255, 0.12);
+  --e2-tint: 0.12;
+
+  /* e3: Elevated glass */
+  --e3-blur: 24px;
+  --e3-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  --e3-ring: 1px solid rgba(255, 255, 255, 0.15);
+  --e3-tint: 0.16;
+  --e3-lift: -4px;
+
+  /* e4: High elevation */
+  --e4-blur: 32px;
+  --e4-shadow: 0 12px 48px rgba(0, 0, 0, 0.25);
+  --e4-ring: 1px solid rgba(255, 255, 255, 0.18);
+  --e4-tint: 0.2;
+  --e4-lift: -8px;
+
+  /* e5: Maximum elevation */
+  --e5-blur: 40px;
+  --e5-shadow: 0 24px 64px rgba(0, 0, 0, 0.3);
+  --e5-ring: 1px solid rgba(255, 255, 255, 0.2);
+  --e5-tint: 0.25;
+  --e5-lift: -12px;
+
+  /* ========================================================================
+     MOTION SYSTEM
+     ======================================================================== */
+
+  /* Easing curves */
+  --ease-linear: linear;
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-in-out-quint: cubic-bezier(0.86, 0, 0.07, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Durations */
+  --duration-instant: 100ms;
+  --duration-fast: 200ms;
+  --duration-medium: 300ms;
+  --duration-slow: 500ms;
+  --duration-slower: 700ms;
+
+  /* ========================================================================
+     TYPOGRAPHY
+     ======================================================================== */
+
+  --font-family-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  --font-family-mono: "SF Mono", Menlo, Monaco, "Courier New", monospace;
+
+  /* ========================================================================
+     NOISE TEXTURE
+     ======================================================================== */
+
+  --noise-opacity: 0.03;
+  --noise-blend: overlay;
+
+  /* ========================================================================
+     KEYFRAME ANIMATIONS
+     ======================================================================== */
+
   @keyframes fade-in {
     from {
       opacity: 0;
@@ -40,6 +124,35 @@
     }
     to {
       transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes float-in {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes sweep {
+    from {
+      background-position: 0% 0%;
+    }
+    to {
+      background-position: 100% 100%;
+    }
+  }
+
+  @keyframes shimmer {
+    0%, 100% {
+      opacity: 0.5;
+    }
+    50% {
       opacity: 1;
     }
   }

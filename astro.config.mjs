@@ -8,9 +8,7 @@ export default defineConfig({
   base: '/',
   integrations: [
     react(),
-    tailwind({
-      applyBaseStyles: false,
-    })
+    tailwind()
   ],
   output: 'static',
   vite: {

@@ -1,7 +1,9 @@
-import { GithubIcon, LinkedinIcon, TwitterIcon, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { GithubIcon, LinkedinIcon, TwitterIcon } from './BrandIcons';
+import type { BrandIcon } from './BrandIcons';
 
-const ICON_MAP: Record<string, LucideIcon> = {
+const ICON_MAP: Record<string, LucideIcon | BrandIcon> = {
   github: GithubIcon,
   linkedin: LinkedinIcon,
   twitter: TwitterIcon,

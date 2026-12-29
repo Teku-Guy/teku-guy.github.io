@@ -1,28 +1,18 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Hero from '@/components/Hero.astro';
-import About from '@/components/About.astro';
-import Portfolio from '@/components/Portfolio.astro';
-import Contact from '@/components/Contact.tsx';
-import Skills from '@/components/Skills.astro';
-import Footer from '@/components/Footer.astro';
-
-// PROTOTYPE (throwaway): Liquid Glass layout variants, dev only.
-// Flip between them with ?variant=A|B|C. Remove this and the
-// data-proto wrapper below once a layout has been chosen.
-const PrototypeVariants = import.meta.env.DEV
-  ? (await import('@/components/prototype/PrototypeVariants.astro')).default
-  : null;
+import Hero from '@/components/home/Hero.astro';
+import Work from '@/components/home/Work.astro';
+import About from '@/components/home/About.astro';
+import Experience from '@/components/home/Experience.astro';
+import Writing from '@/components/home/Writing.astro';
+import Contact from '@/components/home/Contact.astro';
 ---
 
-<BaseLayout>
-  <div data-proto="current">
-    <Hero />
-    <About />
-    <Portfolio />
-    <Contact client:load />
-    <Skills />
-    <Footer />
-  </div>
-  {PrototypeVariants && <PrototypeVariants />}
+<BaseLayout home>
+  <Hero />
+  <About />
+  <Experience />
+  <Work />
+  <Writing />
+  <Contact />
 </BaseLayout>

@@ -1,0 +1,17 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostList from '@/components/site/PostList.astro';
+import { getPosts } from '@/lib/blog';
+import { SITE_CONFIG } from '@/lib/constants';
+import { kicker } from '@/components/site/classes';
+
+const posts = await getPosts();
+---
+
+<BaseLayout title={`Blog · ${SITE_CONFIG.name}`} description={`Notes from ${SITE_CONFIG.name} on hardware, embedded software and building things.`}>
+  <section class="mx-auto min-h-[70vh] max-w-[78rem] px-gutter pt-44 pb-24 max-[860px]:pt-28 max-[860px]:pb-12">
+    <p class:list={[kicker, 'mb-5']} data-intro style="--i:-6">Notes</p>
+    <h1 class="mb-14 text-[length:clamp(3rem,10vw,8rem)] leading-[0.9] font-bold tracking-[-0.05em]" data-intro style="--i:-5">Blog</h1>
+    <PostList posts={posts} />
+  </section>
+</BaseLayout>

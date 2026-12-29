@@ -185,18 +185,8 @@
   transform: translateY(0);
 }
 
-/* Responsive Typography */
-@media (max-width: 768px) {
-  html {
-    font-size: 14px;
-  }
-}
-
-@media (min-width: 769px) {
-  html {
-    font-size: 16px;
-  }
-}
+/* The root font size is left to the browser (16px unless the reader changed it),
+   on phones too: a smaller root shrank every rem-based size below a readable 16px. */
 
 /* ========================================================================
    LIQUID GLASS UTILITIES

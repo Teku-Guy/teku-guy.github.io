@@ -2,7 +2,8 @@ export interface Project {
   id: number;
   name: string;
   description?: string;
-  image: string;
+  image?: string;
+  imageSize?: [number, number]; // pixel width and height of `image`
   github: string;
   deploy: string;
   tech: string[];

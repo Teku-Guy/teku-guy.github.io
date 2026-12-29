@@ -1,18 +1,19 @@
 // @ts-nocheck
-// PROTOTYPE — THROWAWAY. Shared motion layer for every variant.
-// A variant opts in with <div class="lg-motion" data-motion> and then marks
+// Motion layer for the site (vanilla JS, one requestAnimationFrame loop).
+// A page root opts in with <div class="lg-motion" data-motion> and then marks
 // elements up with data attributes; every feature is optional:
 //
 //   .m-bg > i                     pointer/scroll-reactive backdrop orbs
-//   .m-cursor > span              glass lens cursor ([data-cursor="Label"] shows a label)
 //   .m-ch / [data-intro]          intro sequence (CSS, triggered by .is-live)
 //   [data-reveal]                 heading revealed word by word
 //   [data-rise]                   element rises in when it enters the viewport
 //   [data-tilt]                   3D tilt under the pointer (--rx/--ry/--gx/--gy)
 //   [data-magnetic]               element leans toward the pointer (--tx/--ty)
+//   [data-pop="group"]            click plays a quick effect (ripple, droplets, jelly, shine), a new one each
+//                                 click; the others in the same group join in
 //   [data-m-name]                 hero title that recedes and blurs on scroll
 //   [data-m-portrait]             element that parallaxes with scroll + pointer
-//   [data-m-work] + track/progress/count   scroll-pinned horizontal reel
+//   [data-m-work] + track/progress/count   scroll-pinned horizontal reel (a hand-scrolled row on touch)
 //   [data-m-scrolltext]           paragraph that lights up word by word
 //   [data-m-timeline] + [data-m-line]      line that draws with scroll
 //   [data-m-marquee]              marquee driven by scroll velocity
@@ -23,16 +24,38 @@ const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const ORB = [[-30, -24], [28, -10], [-8, 30], [30, 26]];
 
 export function mountMotion(root) {
-  const pane = root.closest('[data-proto]');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const one = (s) => root.querySelector(s);
   const all = (s) => [...root.querySelectorAll(s)];
-  const visible = () => !pane || !pane.hidden;
   let started = false;
 
+  // --- Work reel. With a mouse or trackpad it is pinned and driven by vertical
+  // scroll (in the frame loop below). On a touch screen and with reduced motion it
+  // is a row that scrolls sideways by hand: the same media query as the `touch:`
+  // variant in liquid-glass.css, which lays the row out.
+  const byHand = reduce || matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const track = one('[data-m-track]');
+  const progress = one('[data-m-progress]');
+  const count = one('[data-m-count]');
+  const cards = track ? track.children.length : 0;
+  /** Show how far through the reel we are: p runs from 0 (first card) to 1 (last). */
+  function showReel(p) {
+    if (progress) progress.style.transform = `scaleX(${p})`;
+    if (count) count.textContent = String(Math.min(cards, Math.round(p * (cards - 1)) + 1)).padStart(2, '0');
+  }
+
   function start() {
-    if (started || !visible()) return;
+    if (started) return;
     started = true;
+
+    if (track && byHand) {
+      const sync = () => {
+        const max = track.scrollWidth - track.clientWidth;
+        showReel(max > 0 ? clamp(track.scrollLeft / max) : 0);
+      };
+      track.addEventListener('scroll', sync, { passive: true });
+      sync();
+    }
 
     if (reduce) {
       root.classList.add('is-static', 'is-live');
@@ -44,6 +67,8 @@ export function mountMotion(root) {
       const words = h.textContent.trim().split(/\s+/);
       h.textContent = '';
       words.forEach((w, i) => {
+        // A real space between the masks, so the heading still reads as separate words
+        if (i) h.appendChild(document.createTextNode(' '));
         const mask = document.createElement('span');
         mask.className = 'm-w';
         const inner = document.createElement('span');
@@ -105,25 +130,133 @@ export function mountMotion(root) {
       });
     });
 
-    // --- Pointer state (backdrop parallax + lens cursor)
-    const cursor = one('.m-cursor');
-    const cursorLabel = cursor && cursor.querySelector('span');
+    // --- Pop: clicking a [data-pop] element plays a quick effect, and every
+    // click moves on to the next one. Elements that share a data-pop value are a
+    // group with its own turn; the rest of the group joins in.
+    const glide = 'cubic-bezier(0.2, 0.9, 0.2, 1)';
+    const flash = 'rgb(255 255 255 / 0.34)';
+    const REACH = 520; // how far an effect travels through the group, px
+    const groups = new Map(); // data-pop value -> { els, turn }
+    all('[data-pop]').forEach((el) => {
+      const g = groups.get(el.dataset.pop) || { els: [], turn: 0 };
+      g.els.push(el);
+      groups.set(el.dataset.pop, g);
+    });
+    // Runs fn(el, distance, ux, uy) for the rest of the group within reach of (x, y)
+    const others = (hit, els, x, y, fn) => els.forEach((el) => {
+      if (el === hit) return;
+      const r = el.getBoundingClientRect();
+      const dx = r.left + r.width / 2 - x, dy = r.top + r.height / 2 - y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d <= REACH) fn(el, d, dx / d, dy / d);
+    });
+    // A short-lived decoration at a point on screen, or inside an element
+    const spawn = (cls, parent, x, y) => {
+      const el = document.createElement('i');
+      el.className = cls;
+      if (x !== undefined) { el.style.left = `${x}px`; el.style.top = `${y}px`; }
+      parent.appendChild(el);
+      return el;
+    };
+    const once = (el, frames, opts) => {
+      const done = () => el.remove();
+      el.animate(frames, opts).finished.then(done, done);
+    };
+
+    // Each effect gets: the clicked element, its group, the click point, and `k`,
+    // how far the element may stretch (small for big things like the photo).
+    const EFFECTS = [
+      // Ripple: it squeezes and springs back, a ring spreads, the group is pushed outward
+      (hit, els, x, y, k) => {
+        hit.animate(
+          [{ scale: 1 }, { scale: 1 - k * 0.6, backgroundColor: flash, offset: 0.2 }, { scale: 1 + k * 0.5, offset: 0.55 }, { scale: 1 }],
+          { duration: 520, easing: glide },
+        );
+        once(spawn('m-ring', root, x, y), [{ scale: 0.35, opacity: 0.9 }, { scale: 3.4, opacity: 0 }], { duration: 620, easing: glide });
+        others(hit, els, x, y, (el, d, ux, uy) => {
+          const push = 14 * (1 - d / REACH); // nearer ones are pushed further
+          el.animate(
+            [{ translate: '0px 0px' }, { translate: `${ux * push}px ${uy * push}px`, offset: 0.3 }, { translate: '0px 0px' }],
+            { duration: 560, delay: d * 0.85, easing: glide },
+          );
+        });
+      },
+      // Droplets: beads of glass burst from the click, arc out and fall
+      (hit, els, x, y, k) => {
+        hit.animate([{ scale: 1 }, { scale: 1 + k * 0.45, backgroundColor: flash, offset: 0.3 }, { scale: 1 }], { duration: 420, easing: glide });
+        const count = 12;
+        for (let i = 0; i < count; i++) {
+          const angle = (i / count) * Math.PI * 2 + Math.random() * 0.5;
+          const speed = 70 + Math.random() * 90;
+          const vx = Math.cos(angle) * speed, vy = Math.sin(angle) * speed - 60; // thrown up a little
+          const fall = 150 + Math.random() * 80;
+          const at = (t) => `${vx * t}px ${vy * t + fall * t * t}px`;
+          const drop = spawn('m-drop', root, x, y);
+          drop.style.width = drop.style.height = `${5 + Math.random() * 8}px`;
+          once(
+            drop,
+            [
+              { translate: at(0), opacity: 1 },
+              { translate: at(0.25) },
+              { translate: at(0.5), opacity: 1 },
+              { translate: at(0.75) },
+              { translate: at(1), opacity: 0, scale: 0.4 },
+            ],
+            { duration: 700 + Math.random() * 250 },
+          );
+        }
+      },
+      // Jelly: it wobbles like jelly, and the group hops in a wave away from it
+      (hit, els, x, y, k) => {
+        hit.animate(
+          [
+            { scale: '1 1' },
+            { scale: `${1 + k} ${1 - k}`, offset: 0.2 },
+            { scale: `${1 - k * 0.6} ${1 + k * 0.6}`, offset: 0.45 },
+            { scale: `${1 + k * 0.3} ${1 - k * 0.3}`, offset: 0.7 },
+            { scale: '1 1' },
+          ],
+          { duration: 640, easing: 'ease-out' },
+        );
+        others(hit, els, x, y, (el, d) => {
+          const lift = 3 + 11 * (1 - d / REACH);
+          el.animate(
+            [{ translate: '0px 0px' }, { translate: `0px ${-lift}px`, offset: 0.4 }, { translate: '0px 0px' }],
+            { duration: 460, delay: d * 0.9, easing: glide },
+          );
+        });
+      },
+      // Shine: a band of light sweeps across it, then across the group, left to right
+      (hit, els, x, y, k) => {
+        const sweep = (el, delay) =>
+          once(spawn('m-sheen', el), [{ backgroundPosition: '100% 0' }, { backgroundPosition: '0% 0' }], {
+            duration: 620, delay, easing: 'ease-in-out', fill: 'backwards',
+          });
+        hit.animate([{ scale: 1 }, { scale: 1 + k * 0.35, offset: 0.4 }, { scale: 1 }], { duration: 620, easing: glide });
+        sweep(hit, 0);
+        const from = hit.getBoundingClientRect().left;
+        others(hit, els, x, y, (el) => sweep(el, 90 + Math.abs(el.getBoundingClientRect().left - from) * 0.7));
+      },
+    ];
+
+    root.addEventListener('click', (e) => {
+      const hit = e.target.closest && e.target.closest('[data-pop]');
+      if (!hit) return;
+      const group = groups.get(hit.dataset.pop);
+      if (!group) return;
+      const box = hit.getBoundingClientRect();
+      // A click without a position (keyboard, script) starts from the element's centre
+      const x = e.detail ? e.clientX : box.left + box.width / 2;
+      const y = e.detail ? e.clientY : box.top + box.height / 2;
+      const k = Math.min(0.16, 20 / Math.max(box.width, box.height));
+      EFFECTS[group.turn++ % EFFECTS.length](hit, group.els, x, y, k);
+    });
+
+    // --- Pointer state (backdrop parallax). The pointer itself is scripts/pointer.ts.
     let px = 0, py = 0, sx = 0, sy = 0;
-    let tcx = innerWidth / 2, tcy = innerHeight / 2, cx = tcx, cy = tcy;
     window.addEventListener('pointermove', (e) => {
-      if (!visible()) return;
       px = (e.clientX / innerWidth) * 2 - 1;
       py = (e.clientY / innerHeight) * 2 - 1;
-      tcx = e.clientX;
-      tcy = e.clientY;
-      if (!cursor) return;
-      const inside = root.contains(e.target);
-      const labelled = inside && e.target.closest('[data-cursor]');
-      const link = inside && e.target.closest('a, button');
-      cursor.classList.toggle('is-on', inside);
-      cursor.classList.toggle('is-label', !!labelled);
-      cursor.classList.toggle('is-hover', !labelled && !!link);
-      if (labelled) cursorLabel.textContent = labelled.dataset.cursor;
     }, { passive: true });
 
     // --- Per-frame, scroll-linked animation
@@ -132,10 +265,6 @@ export function mountMotion(root) {
     const name = one('[data-m-name]');
     const portrait = one('[data-m-portrait]');
     const work = one('[data-m-work]');
-    const track = one('[data-m-track]');
-    const progress = one('[data-m-progress]');
-    const count = one('[data-m-count]');
-    const cards = track ? track.children.length : 0;
     const timelines = all('[data-m-timeline]').map((el) => ({ el, line: el.querySelector('[data-m-line]') }));
     const marquee = one('[data-m-marquee]');
     const nav = one('[data-m-nav]');
@@ -151,7 +280,6 @@ export function mountMotion(root) {
 
     function frame(now) {
       requestAnimationFrame(frame);
-      if (!visible()) return;
       const t = (now - t0) / 1000;
       const vh = innerHeight;
       const y = scrollY;
@@ -172,13 +300,6 @@ export function mountMotion(root) {
         o.style.transform = `translate3d(${ox}vw, ${oy}vh, 0) scale(${1 + Math.sin(t * 0.2 + i) * 0.12})`;
       });
 
-      // Lens cursor trails the pointer
-      if (cursor) {
-        cx = lerp(cx, tcx, 0.2);
-        cy = lerp(cy, tcy, 0.2);
-        cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-      }
-
       // Hero: the title recedes and blurs away; the portrait drifts at its own speed
       const hp = clamp(y / vh);
       if (name) {
@@ -189,13 +310,12 @@ export function mountMotion(root) {
       if (portrait) portrait.style.translate = `${sx * -16}px ${hp * 150 + sy * -12}px`;
 
       // Work: vertical scroll → horizontal travel, with a little velocity lean
-      if (work && track) {
+      if (work && track && !byHand) {
         const wr = work.getBoundingClientRect();
         const wp = clamp(-wr.top / Math.max(1, wr.height - vh));
         const travel = Math.max(0, track.scrollWidth - innerWidth);
         track.style.transform = `translate3d(${-wp * travel}px, 0, 0) skewX(${clamp(vel * -0.05, -4, 4)}deg)`;
-        if (progress) progress.style.transform = `scaleX(${wp})`;
-        if (count) count.textContent = String(Math.min(cards, Math.round(wp * (cards - 1)) + 1)).padStart(2, '0');
+        showReel(wp);
       }
 
       // Paragraphs light up word by word as they cross the viewport
@@ -251,6 +371,5 @@ export function mountMotion(root) {
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-live')));
   }
 
-  document.addEventListener('proto:change', start);
   start();
 }

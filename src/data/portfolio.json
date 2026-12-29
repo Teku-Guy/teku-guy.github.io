@@ -1,16 +1,9 @@
 [
   {
-    "id": 1,
-    "name": "Hotel Redux",
-    "image": "https://raw.githubusercontent.com/mcewball13/hotel-redux/main/client/src/assets/preview-img.jpg",
-    "github": "https://github.com/mcewball13/hotel-redux",
-    "deploy": "https://pacific-journey-96922.herokuapp.com/",
-    "tech": ["MongoDB", "React", "Express", "GraphQL", "Material UI"]
-  },
-  {
     "id": 2,
     "name": "Budget Tracker",
-    "image": "https://github.com/teku-guy/portfolio-app/raw/main/src/assets/images/budget.png",
+    "image": "https://raw.githubusercontent.com/Teku-Guy/portfolio-app/main/src/assets/images/budget.png",
+    "imageSize": [1000, 600],
     "github": "https://github.com/Teku-Guy/Budget-Tracker",
     "deploy": "https://budget-tracker-67.herokuapp.com/",
     "tech": ["JavaScript", "PWA", "MongoDB", "Express"]
@@ -19,6 +12,7 @@
     "id": 3,
     "name": "Weather Dashboard",
     "image": "https://raw.githubusercontent.com/Teku-Guy/portfolio-app/main/src/assets/images/wd.png",
+    "imageSize": [1903, 1144],
     "github": "https://github.com/Teku-Guy/Weather-Dashboard",
     "deploy": "https://teku-guy.github.io/Weather-Dashboard/",
     "tech": ["JavaScript", "jQuery", "Bootstrap", "API"]
@@ -27,6 +21,7 @@
     "id": 4,
     "name": "Work Day Scheduler",
     "image": "https://raw.githubusercontent.com/Teku-Guy/portfolio-app/main/src/assets/images/wds.png",
+    "imageSize": [1000, 600],
     "github": "https://github.com/Teku-Guy/WorkDayScheduler",
     "deploy": "https://teku-guy.github.io/WorkDayScheduler/",
     "tech": ["HTML", "JavaScript", "Bootstrap", "jQuery"]
@@ -35,6 +30,7 @@
     "id": 5,
     "name": "Taskmaster",
     "image": "https://raw.githubusercontent.com/Teku-Guy/portfolio-app/main/src/assets/images/taskmaster.png",
+    "imageSize": [1000, 600],
     "github": "https://github.com/Teku-Guy/taskmaster-pro",
     "deploy": "https://teku-guy.github.io/taskmaster-pro/",
     "tech": ["HTML", "JavaScript", "CSS"]
@@ -43,8 +39,16 @@
     "id": 6,
     "name": "Code Quiz",
     "image": "https://raw.githubusercontent.com/Teku-Guy/Code-Quiz/main/assets/img/prev-img.PNG",
+    "imageSize": [1920, 1040],
     "github": "https://github.com/Teku-Guy/Code-Quiz",
     "deploy": "https://teku-guy.github.io/Code-Quiz/",
     "tech": ["HTML", "Bootstrap", "CSS", "JavaScript"]
+  },
+  {
+    "id": 1,
+    "name": "Hotel Redux",
+    "github": "https://github.com/mcewball13/hotel-redux",
+    "deploy": "https://pacific-journey-96922.herokuapp.com/",
+    "tech": ["MongoDB", "React", "Express", "GraphQL", "Material UI"]
   }
 ]

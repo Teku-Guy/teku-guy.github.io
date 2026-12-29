@@ -1,5 +1,5 @@
 // @ts-nocheck
-// PROTOTYPE — THROWAWAY. Real refraction for every .lg-glass surface.
+// Real refraction for every .lg-glass surface.
 //
 // Liquid Glass is not frosted glass: it is nearly clear and *bends* what is
 // behind it around the rim, like a lens. CSS blur cannot do that, so each glass
@@ -119,15 +119,22 @@ export function mountGlass(scope = document) {
     const w = Math.round(node.offsetWidth), h = Math.round(node.offsetHeight);
     if (w < 8 || h < 8) return;
     const st = state.get(node) || {};
-    if (st.w === w && st.h === h) return;
+    const d = node.dataset;
+    const want = `${d.glassBezel || ''}|${d.glassDepth || ''}|${d.glassFringe || ''}`;
+    if (st.w === w && st.h === h && st.want === want) return;
 
     const cs = getComputedStyle(node);
     const r = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, w / 2, h / 2);
     // The bezel is the band at the rim that bends light. It never exceeds the
     // corner radius, so the map has no seam where straight edges meet corners.
-    const bezel = Math.max(4, Math.min(r || 8, 26, Math.min(w, h) / 2));
-    const depth = Number(node.dataset.glassDepth) || 1;
+    // data-glass-bezel="<px>" narrows it further, for glass that frames content
+    // (the middle stays undistorted) rather than acting as a lens.
+    const auto = Math.max(4, Math.min(r || 8, 26, Math.min(w, h) / 2));
+    const bezel = Math.min(auto, Number(d.glassBezel) || auto);
+    const depth = Number(d.glassDepth) || 1;
     const scale = bezel * 2.3 * depth;
+    // data-glass-fringe="<0..1>" scales the colour fringe at the rim (1 = full).
+    const fringe = d.glassFringe === undefined ? 1 : Math.max(0, Number(d.glassFringe) || 0);
 
     const f = st.f || createFilter(defs);
     f.filter.setAttribute('width', w);
@@ -136,14 +143,14 @@ export function mountGlass(scope = document) {
     f.image.setAttribute('height', h);
     f.image.setAttribute('href', buildMap(w, h, r, bezel));
     f.maps.r.setAttribute('scale', scale);
-    f.maps.g.setAttribute('scale', scale * 0.93);
-    f.maps.b.setAttribute('scale', scale * 0.86);
+    f.maps.g.setAttribute('scale', scale * (1 - 0.07 * fringe));
+    f.maps.b.setAttribute('scale', scale * (1 - 0.14 * fringe));
 
     if (!st.f) {
-      node.style.backdropFilter = `url(#${f.id}) blur(var(--lg-blur)) saturate(165%) brightness(1.07)`;
+      node.style.backdropFilter = `url(#${f.id}) blur(var(--lg-blur)) saturate(var(--lg-sat, 165%)) brightness(var(--lg-bright, 1.07))`;
       node.classList.add('is-refract');
     }
-    state.set(node, { w, h, f });
+    state.set(node, { w, h, f, want });
   }
 
   function flush() {
@@ -160,6 +167,6 @@ export function mountGlass(scope = document) {
   });
 
   scope.querySelectorAll('.lg-glass').forEach((node) => ro.observe(node));
-  document.documentElement.dataset.protoRefract = '';
+  document.documentElement.dataset.refract = '';
   return true;
 }

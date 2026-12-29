@@ -1,0 +1,56 @@
+---
+// Hero: the name builds letter by letter, then recedes and blurs on scroll.
+// The portrait tilts under the pointer and drifts at its own speed; each click
+// on it plays the next effect (ripple, droplets, jelly, shine).
+// Below 860px the portrait sits above the name and is kept small, so the name,
+// the tagline and both buttons fit on a phone's first screen.
+import { SITE_CONFIG } from '@/lib/constants';
+
+let n = 0;
+const lines = SITE_CONFIG.name.split(' ').map((word) => [...word].map((ch) => ({ ch, i: n++ })));
+---
+
+<section id="top" class="relative flex min-h-screen flex-col justify-end px-gutter pt-36 pb-16 max-[860px]:pt-20 max-[860px]:pb-12">
+  <div
+    class="absolute top-[14vh] right-[clamp(1.25rem,7vw,7rem)] w-[min(31vw,25rem)] will-change-transform perspective-[900px] max-[860px]:relative max-[860px]:top-auto max-[860px]:right-auto max-[860px]:mb-6 max-[860px]:w-[min(38vw,13rem)]"
+    data-m-portrait
+  >
+    <div
+      class="aspect-4/5 overflow-hidden rounded-[2.5rem] opacity-0 max-[860px]:rounded-[1.75rem] shadow-[0_40px_100px_-30px_rgb(0_0_0/0.85)] [transform:scale(0.86)_rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] [transition:transform_0.6s_var(--ease-glide),opacity_1.2s_0.5s] after:pointer-events-none after:absolute after:inset-0 after:bg-[radial-gradient(60%_60%_at_var(--gx,50%)_var(--gy,0%),rgb(255_255_255/0.28),transparent_65%)] after:mix-blend-screen live:opacity-100 live:[transform:scale(1)_rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] still:opacity-100 still:[transform:none] still:[transition:none]"
+      data-tilt
+      data-lens="66"
+      data-pop="portrait"
+    >
+      <img class="size-full scale-[1.12] object-cover" src="/profile.jpg" alt={`Portrait of ${SITE_CONFIG.name}`} />
+    </div>
+  </div>
+
+  {/* Credentials, not a status: plain dots between them, no green "live" light */}
+  <ul class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.9rem] text-white/80" data-intro style="--i:0">
+    {SITE_CONFIG.proof.map((item) => (
+      <li class="flex items-center gap-x-4 not-first:before:size-1 not-first:before:rounded-full not-first:before:bg-white/45 not-first:before:content-['']">{item}</li>
+    ))}
+  </ul>
+  {/* The heading's box runs under the photo, so only its lines take the pointer and the photo stays reachable.
+      Each line is as wide as its letters; the right padding keeps the tight tracking from clipping the last one. */}
+  <h1
+    class="pointer-events-none relative z-1 origin-bottom-left text-[length:clamp(3.6rem,15.5vw,15.5rem)] leading-[0.86] font-bold tracking-[-0.055em] will-change-[transform,opacity]"
+    aria-label={SITE_CONFIG.name}
+    data-m-name
+  >
+    {lines.map((line) => (
+      <span class="m-line pointer-events-auto w-fit pr-[0.08em]" aria-hidden="true">
+        {line.map((c) => <span class="m-ch" style={`--i:${c.i}`}>{c.ch}</span>)}
+      </span>
+    ))}
+  </h1>
+  <div class="relative z-1 mt-8 flex flex-wrap items-center justify-between gap-6 max-[860px]:mt-5 max-[860px]:gap-5">
+    <p class="max-w-[34rem] text-[length:clamp(1.1rem,1.5vw,1.35rem)] leading-[1.45] text-white/80" data-intro style="--i:1">
+      {SITE_CONFIG.tagline}
+    </p>
+    <div class="flex flex-wrap gap-3" data-intro style="--i:2">
+      <a class="lg-btn lg-btn-solid" data-magnetic href="#experience">Experience →</a>
+      <a class="lg-btn lg-glass rounded-full" data-magnetic href="#contact">Get in touch</a>
+    </div>
+  </div>
+</section>

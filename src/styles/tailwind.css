@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
-/* The dev-only layout prototype has its own Tailwind build (see
-   src/components/prototype/prototype.css); keep its classes out of this one. */
-@source not "../components/prototype";
+/* Liquid Glass: design tokens, state variants, glass material, motion states */
+@import "./liquid-glass.css";
+@import "./pointer.css";
 
 @theme {
   /* ========================================================================

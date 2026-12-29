@@ -10,6 +10,10 @@ export default defineConfig({
     react(),
   ],
   output: 'static',
+  image: {
+    // Remote hosts whose images Astro may fetch and optimize at build time
+    domains: ['raw.githubusercontent.com'],
+  },
   vite: {
     css: {
       postcss: {

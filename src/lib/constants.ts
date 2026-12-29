@@ -2,8 +2,14 @@ import type { SocialLink, SkillCategory, NavItem } from '../types/index';
 
 export const SITE_CONFIG = {
   name: 'Gustavo Muratalla',
-  title: 'Gustavo Muratalla - Developer & Musician',
-  description: 'Full Stack Developer & Musician with 5+ years of experience building elegant web applications.',
+  title: 'Gustavo Muratalla · Hardware to Embedded Software',
+  description:
+    'Manufacturing professional at RTX studying Computer Science, headed for embedded and real-time software in aerospace and defense.',
+  jobTitle: 'Manufacturing Technician & Computer Science Student',
+  tagline:
+    'Manufacturing professional at RTX, studying Computer Science. Headed for embedded and real-time software in aerospace and defense.',
+  proof: ['C / C++', 'J-STD certified'],
+  location: 'Santa Barbara, CA',
   email: 'gusmuratalla@gmail.com',
   domain: 'muratalla.me',
 } as const;
@@ -41,42 +47,35 @@ export const SOCIAL_LINKS: SocialLink[] = [
   },
 ];
 
+// Sections of the home page, in order. `id` is the anchor.
 export const NAV_ITEMS: NavItem[] = [
   { label: 'About', href: '#about' },
-  { label: 'Portfolio', href: '#portfolio' },
-  { label: 'Contact', href: '#contact' },
-  { label: 'Resume', href: '#skills' },
+  { label: 'Experience', href: '#experience' },
+  { label: 'Work', href: '#work' },
+  { label: 'Blog', href: '#writing' },
 ];
 
+// Honest proficiency levels: do not inflate.
 export const SKILLS: SkillCategory[] = [
   {
-    title: 'Front End Experience',
-    skills: [
-      'HTML',
-      'CSS (Bootstrap, Foundation, Materialize)',
-      'JavaScript',
-      'jQuery',
-      'React.js',
-      'Tailwind CSS',
-    ],
+    title: 'Languages',
+    skills: ['TypeScript', 'Java', 'C/C++', 'Assembly', 'Python',  'SQL', 'Rust', 'Go'],
   },
   {
-    title: 'Back End Experience',
-    skills: [
-      'Node.js',
-      'Express.js',
-      'MySQL',
-      'Sequelize',
-      'NoSQL (MongoDB, Mongoose)',
-      'Python',
-      'RESTful APIs',
-      'Handlebars',
-    ],
+    title: 'Tools',
+    skills: ['Git / GitHub', 'Linux / Unix', 'Docker', 'Vim/Terminal','VS Code', 'PlatformIO / ESP-IDF', 'Embedded debugging and test tools'],
+  },
+  {
+    title: 'Web',
+    skills: ['Node.js', 'PostgreSQL', 'React.js', 'TailwindCSS', 'REST API','Next.js', 'Vue.js','HTML/CSS', 'MongoDB', 'MySQL','Express', 'GraphQL'],
   },
 ];
 
 export const ABOUT_TEXT = {
-  intro: "Hello! My name is Gustavo Muratalla Jr. I have been coding for a solid 5-6 years. I embarked on my coding journey when I was an incoming Freshman in Dos Pueblos High School. I was inspired by a neighborhood friend to pick up coding since I had developed a passion for computers.",
-  education: "I decided to expand my knowledge and have attended UCLA Extension Bootcamp to get my certification for Fullstack JavaScript Web Development. Where I was taught the skills required to use the following technologies Laravel, React.js, Handlebars, and Jekyll. Although I may have my Web Development certifications I also proficient in the following programming languages: Java, Python, C#, and Ruby.",
-  cta: "Feel Free to check out my projects on my",
+  statement: 'I went from building the hardware that shapes sound to learning to program the hardware that runs systems.',
+  paragraphs: [
+    'I started on an assembly line at Seymour Duncan, building guitar pickups. I learned to solder there, went on to lead a production team of 10–20, then moved into quality assurance, testing and repairing circuit boards.',
+    'Today I work in manufacturing at RTX and study Computer Science at Santa Barbara City College, with C as my main language. The hardware years are the foundation: I have built the kind of systems I want to write software for.',
+    'Next is embedded and real-time software for aerospace and defense. I work in English and Spanish.',
+  ],
 } as const;

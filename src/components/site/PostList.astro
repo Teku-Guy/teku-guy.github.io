@@ -1,0 +1,33 @@
+---
+// Rows of blog posts (date · title · arrow), used on the home page and /blog.
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '@/lib/blog';
+import { when, postRow, postTitle, postArrow } from './classes';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
+const { posts } = Astro.props;
+---
+
+{posts.length === 0 ? (
+  <p class="border-y border-white/14 px-4 py-10 text-[1.1rem] text-white/70" data-rise>
+    Nothing published yet. The first post is on its way.
+  </p>
+) : (
+  <div>
+    {posts.map((post, i) => (
+      <a class={postRow} data-rise data-cursor="Read" style={`--i:${Math.min(i, 4)}`} href={`/blog/${post.id}`}>
+        <time class={when} datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+        <div>
+          <h3 class={postTitle}>
+            {post.data.title}
+            {post.data.draft && <span class="lg-ph">draft</span>}
+          </h3>
+          <p class="mt-1 max-w-[44rem] text-white/70">{post.data.description}</p>
+        </div>
+        <span class={postArrow} aria-hidden="true">→</span>
+      </a>
+    ))}
+  </div>
+)}

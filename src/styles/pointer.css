@@ -1,0 +1,151 @@
+/* The site's pointer: a piece of Liquid Glass that takes the place of the system
+   arrow and changes shape with what is under it. Driven by scripts/pointer.ts,
+   which sets <html data-glass-pointer> only for a mouse or trackpad with motion
+   allowed; without that attribute nothing here applies and the system pointer stays.
+
+   Imported unlayered (see tailwind.css), so these rules win over the glass
+   defaults in liquid-glass.css, which live in @layer components. */
+
+@property --gp-r { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
+/* ---------- The pointer ----------
+   It carries .lg-glass, so glass.ts bends the page at its rim (Chromium) or
+   frosts it (Safari, Firefox). Each state tunes how clear it is. */
+html:not([data-glass-pointer]) .gp-pointer { display: none; }
+.gp-pointer.lg-glass {
+  position: fixed; left: 0; top: 0; z-index: 70; box-sizing: border-box;
+  width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; pointer-events: none; opacity: 0;
+  transition: opacity 0.2s, background-color 0.25s;
+  will-change: transform, width, height;
+}
+.gp-pointer.is-on { opacity: 1; }
+
+/* It replaces the system pointer */
+@media (pointer: fine) {
+  html[data-glass-pointer] .lg-motion.is-live:not(.is-static),
+  html[data-glass-pointer] .lg-motion.is-live:not(.is-static) * { cursor: none; }
+}
+
+/* A bead of clear glass: the whole circle is lens.
+   --lg-sat / --lg-bright tune how much the glass lifts the colours behind it. */
+html[data-glass-pointer] .lg-root .gp-pointer.lg-glass { --lg-blur: 0px; --lg-alpha: 0.02; --lg-sat: 150%; --lg-bright: 1.1; }
+html[data-glass-pointer]:not([data-refract]) .lg-root .gp-pointer.lg-glass {
+  --lg-blur: 5px; --lg-alpha: 0.12;
+  /* Without refraction the material's filter is plain CSS; make it follow the same two knobs */
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(var(--lg-bright));
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(var(--lg-bright));
+}
+
+/* Over [data-lens] (things you can press: the skill chips, the photo): a larger
+   circle whose rim bends and whose centre stays clear, so what is under it still
+   reads. It carries a targeting reticle: four arcs that turn slowly around the
+   glass, which close in when the button goes down, and four scope ticks. */
+html[data-glass-pointer] .lg-root .gp-pointer.lg-glass[data-state="lens"] { --lg-blur: 0px; --lg-alpha: 0.03; --lg-sat: 120%; --lg-bright: 1.08; }
+html[data-glass-pointer]:not([data-refract]) .lg-root .gp-pointer.lg-glass[data-state="lens"] { --lg-blur: 0px; --lg-alpha: 0.08; }
+
+.gp-hud {
+  position: absolute; inset: -7px; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: repeating-conic-gradient(rgb(140 230 255) 0 34deg, transparent 34deg 90deg);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px));
+  filter: drop-shadow(0 0 3px rgb(140 230 255 / 0.7));
+  transition: opacity 0.15s, inset 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: gp-turn 6s linear infinite paused;
+}
+@keyframes gp-turn { to { rotate: 360deg; } }
+.gp-pointer[data-state="lens"] .gp-hud { opacity: 1; animation-play-state: running; transition: opacity 0.25s 0.05s, inset 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.gp-pointer[data-state="lens"].is-down .gp-hud { inset: -2px; }
+/* Scope ticks at the four sides, kept in the rim so the centre stays clear */
+.gp-ticks {
+  position: absolute; inset: 4px; opacity: 0; pointer-events: none; transition: opacity 0.15s;
+  background:
+    linear-gradient(rgb(140 230 255), rgb(140 230 255)) center top / 1px 5px no-repeat,
+    linear-gradient(rgb(140 230 255), rgb(140 230 255)) center bottom / 1px 5px no-repeat,
+    linear-gradient(rgb(140 230 255), rgb(140 230 255)) left center / 5px 1px no-repeat,
+    linear-gradient(rgb(140 230 255), rgb(140 230 255)) right center / 5px 1px no-repeat;
+}
+.gp-pointer[data-state="lens"] .gp-ticks { opacity: 0.9; transition: opacity 0.25s 0.05s; }
+
+/* Snapped to a button or link: a glass frame in the element's shape. Only a
+   thin rim bends (data-glass-bezel, set by pointer.ts), so the label inside stays sharp. */
+html[data-glass-pointer] .lg-root .gp-pointer.lg-glass[data-state="snap"] { --lg-blur: 0px; --lg-alpha: 0.05; --lg-sat: 115%; --lg-bright: 1.08; }
+/* Pressed: the glass thickens for a moment */
+html[data-glass-pointer] .lg-root .gp-pointer.lg-glass.is-down:not([data-state="text"]):not([data-state="loupe"]) { --lg-alpha: 0.14; }
+html[data-glass-pointer]:not([data-refract]) .lg-root .gp-pointer.lg-glass[data-state="snap"] { --lg-blur: 0px; --lg-alpha: 0.1; }
+
+/* Over text: a thin bright bar (too small to be glass), with a soft shadow so it
+   also shows on white */
+.gp-pointer.lg-glass[data-state="text"] {
+  background: rgb(255 255 255 / 0.94); border-color: transparent;
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.35), 0 1px 6px rgb(0 0 0 / 0.4);
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.gp-pointer.lg-glass[data-state="text"]::before, .gp-pointer.lg-glass[data-state="text"]::after { display: none; }
+
+/* Over cards and post rows: smoked glass with a label, readable on any image */
+html[data-glass-pointer] .lg-root .gp-pointer.lg-glass[data-state="label"] { --lg-blur: 6px; --lg-sat: 120%; --lg-bright: 1; background: rgb(14 12 24 / 0.68); }
+.gp-pointer span {
+  font: 650 0.8rem/1 var(--font-display, system-ui); color: #fff; white-space: nowrap;
+  opacity: 0; transition: opacity 0.1s;
+}
+.gp-pointer[data-state="label"] span { opacity: 1; transition: opacity 0.2s 0.06s; }
+
+/* Over the name: an inspection loupe — a big clear lens with an instrument ring */
+html[data-glass-pointer] .lg-root .gp-pointer.lg-glass[data-state="loupe"] { --lg-blur: 0px; --lg-alpha: 0; --lg-sat: 110%; --lg-bright: 1; }
+.gp-pointer.lg-glass[data-state="loupe"] { outline: 1px solid rgb(140 230 255 / 0.75); outline-offset: 4px; }
+.gp-cross, .gp-cap { position: absolute; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.gp-cross {
+  inset: 0;
+  background:
+    linear-gradient(rgb(140 230 255), rgb(140 230 255)) center / 1px 14px no-repeat,
+    linear-gradient(rgb(140 230 255), rgb(140 230 255)) center / 14px 1px no-repeat;
+}
+/* The caption sits on its own dark tag: under the lens there are usually white letters */
+.gp-cap {
+  top: 100%; margin-top: 11px; padding: 5px 6px 5px 8px; border-radius: 999px;
+  background: rgb(8 10 20 / 0.78); box-shadow: 0 0 0 1px rgb(140 230 255 / 0.28);
+  font: 600 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-style: normal; letter-spacing: 0.18em; text-transform: uppercase;
+  color: rgb(140 230 255); white-space: nowrap;
+}
+.gp-pointer[data-state="loupe"] .gp-cross, .gp-pointer[data-state="loupe"] .gp-cap { opacity: 1; transition: opacity 0.25s 0.08s; }
+
+/* ---------- The name under the loupe ----------
+   pointer.ts wraps the hero name's letters in .gp-solid and adds a .gp-blueprint
+   copy on top. --gp-x / --gp-y / --gp-r (lens centre and radius) are set every
+   frame from the lens's real size, so the blueprint shows only inside the glass. */
+[data-m-name] .gp-solid {
+  display: block;
+  -webkit-mask-image: radial-gradient(circle var(--gp-r) at var(--gp-x, 50%) var(--gp-y, 50%), transparent calc(100% - 1px), #000 100%);
+  mask-image: radial-gradient(circle var(--gp-r) at var(--gp-x, 50%) var(--gp-y, 50%), transparent calc(100% - 1px), #000 100%);
+}
+[data-m-name] .gp-blueprint {
+  display: block; position: absolute; inset: 0;
+  -webkit-mask-image: radial-gradient(circle var(--gp-r) at var(--gp-x, 50%) var(--gp-y, 50%), #000 calc(100% - 1px), transparent 100%);
+  mask-image: radial-gradient(circle var(--gp-r) at var(--gp-x, 50%) var(--gp-y, 50%), #000 calc(100% - 1px), transparent 100%);
+}
+/* Blueprint letters: the same glyphs, drawn as a fine grid */
+.gp-blueprint .m-ch {
+  color: transparent;
+  background:
+    repeating-linear-gradient(0deg, rgb(140 230 255 / 0.95) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(90deg, rgb(140 230 255 / 0.95) 0 1px, transparent 1px 7px),
+    rgb(60 170 255 / 0.18);
+  -webkit-background-clip: text; background-clip: text;
+}
+
+/* ---------- Timeline nodes ----------
+   pointer.ts adds one .gp-node to each row of the Experience timeline. */
+[data-m-timeline] > [data-rise]:has(> .gp-node) { position: relative; }
+.gp-node {
+  display: block; position: absolute; left: calc(-2rem - 5px); top: 2.05rem;
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 1.5px solid rgb(255 255 255 / 0.6); background: #0b0a12;
+  transition: scale 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s, box-shadow 0.18s;
+}
+/* The row under the pointer lights its node (quicker in than out) */
+[data-m-timeline] > [data-rise]:hover .gp-node {
+  scale: 1.5; background: #fff; box-shadow: 0 0 0 6px rgb(255 255 255 / 0.12);
+  transition-duration: 0.25s;
+}

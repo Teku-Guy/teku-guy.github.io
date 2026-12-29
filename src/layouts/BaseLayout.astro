@@ -1,15 +1,19 @@
 ---
- import { SITE_CONFIG, NAV_ITEMS } from '@/lib/constants';
+import { SITE_CONFIG, SOCIAL_LINKS } from '@/lib/constants';
+import SiteNav from '@/components/site/SiteNav.astro';
 import '@/styles/global.css';
 
 interface Props {
   title?: string;
   description?: string;
+  /** True on the home page: the nav uses in-page anchors and tracks the section in view. */
+  home?: boolean;
 }
 
-const { 
-  title = SITE_CONFIG.title, 
-  description = SITE_CONFIG.description 
+const {
+  title = SITE_CONFIG.title,
+  description = SITE_CONFIG.description,
+  home = false,
 } = Astro.props;
 ---
 
@@ -21,7 +25,7 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="author" content={SITE_CONFIG.name} />
     <meta name="robots" content="index, follow" />
-    <meta name="keywords" content="web developer, full stack developer, javascript, react, astro, portfolio" />
+    <meta name="keywords" content="embedded systems, embedded software, C, C++, manufacturing, aerospace, defense, portfolio" />
     <meta name="theme-color" content="#8b5cf6" />
     <!-- The site is dark by design: tell browsers so, and tell the Dark Reader
          extension not to recolour it (it greys out the backdrop and buttons). -->
@@ -48,117 +52,53 @@ const {
       "@type": "Person",
       "name": SITE_CONFIG.name,
       "email": SITE_CONFIG.email,
-      "url": SITE_CONFIG.domain,
-      "jobTitle": "Full Stack Developer & Musician",
+      "url": `https://${SITE_CONFIG.domain}`,
+      "jobTitle": SITE_CONFIG.jobTitle,
       "description": SITE_CONFIG.description,
-      "sameAs": [
-        "https://github.com/teku-guy",
-        "https://www.linkedin.com/in/gustavo-muratalla/",
-        "https://twitter.com/teku_guy"
-      ]
+      "sameAs": SOCIAL_LINKS.filter((link) => link.icon !== 'mail').map((link) => link.url)
     })} />
 
     <title>{title}</title>
+
+    <!-- Without scripting nothing starts the intro or the scroll reveals, so show
+         that content as it is and let the project reel scroll sideways by hand. -->
+    <noscript>
+      <style is:inline>
+        .lg-motion :is(.m-ch, [data-intro], [data-rise], [data-m-portrait] > *) { opacity: 1 !important; translate: none !important; filter: none !important; transform: none !important; animation: none !important; }
+        [data-m-work] { height: auto !important; padding-block: 4rem; }
+        [data-m-work] > div { position: static !important; height: auto !important; overflow: visible !important; }
+        [data-m-track] { width: auto !important; overflow-x: auto; }
+      </style>
+    </noscript>
   </head>
   <body>
-    <!-- Navigation with liquid glass -->
-    <nav
-      id="nav-bar"
-      class="fixed top-0 left-0 w-full glass-e2 border-b border-white/10 z-50 transition-all duration-300"
+    <a
+      class="fixed top-3 left-3 z-[100] -translate-y-20 rounded-full bg-white px-4 py-2 text-[0.9rem] font-semibold text-ink focus:translate-y-0"
+      href="#main"
     >
-      <div class="max-w-7xl mx-auto px-6 md:px-10 py-5 flex justify-between items-center">
-        <a
-          href="/"
-          class="text-lg font-semibold text-white hover:text-white/80 transition-colors glass-focus rounded-lg px-2 py-1 -mx-2"
-        >
-          {SITE_CONFIG.name}
-        </a>
-        <ul class="hidden md:flex gap-8 text-sm">
-          {NAV_ITEMS.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                class="text-white/70 hover:text-white transition-colors glass-focus rounded-lg px-3 py-2"
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
+      Skip to content
+    </a>
 
-        <!-- Mobile menu button -->
-        <button
-          id="mobile-menu-button"
-          class="md:hidden glass-e1 rounded-lg p-2 text-white/70 hover:text-white glass-focus"
-          aria-label="Toggle mobile menu"
-          aria-expanded="false"
-        >
-          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-      </div>
+    <!-- Page root: opts in to the motion layer and the clearer "crisp" glass -->
+    <div class="lg-root lg-motion lg-crisp" data-motion>
+      <!-- Backdrop orbs (positioned every frame by scripts/motion.ts) -->
+      <div class="m-bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <!-- Glass pointer: hidden until scripts/pointer.ts turns it on for a mouse or trackpad -->
+      <div class="gp-pointer lg-glass" aria-hidden="true"><span></span><i class="gp-cross"></i><i class="gp-hud"></i><i class="gp-ticks"></i><em class="gp-cap">Inspect</em></div>
 
-      <!-- Mobile menu -->
-      <div
-        id="mobile-menu"
-        class="hidden md:hidden glass-e3 border-t border-white/10"
-      >
-        <ul class="px-6 py-4 space-y-2">
-          {NAV_ITEMS.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                class="block text-white/70 hover:text-white transition-colors glass-e1 rounded-lg px-4 py-3"
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </nav>
+      <SiteNav home={home} />
 
-    <!-- Nav scroll enhancement script -->
+      <main id="main">
+        <slot />
+      </main>
+
+      <footer class="px-gutter pt-12 pb-16 text-center text-[0.8rem] text-white/70">
+        <p>© {new Date().getFullYear()} {SITE_CONFIG.name}</p>
+      </footer>
+    </div>
+
     <script>
-      // Enhance nav on scroll
-      const nav = document.getElementById('nav-bar');
-      const mobileMenuButton = document.getElementById('mobile-menu-button');
-      const mobileMenu = document.getElementById('mobile-menu');
-
-      window.addEventListener('scroll', () => {
-        const currentScroll = window.pageYOffset;
-
-        if (currentScroll > 50) {
-          // Scrolled: increase blur and reduce tint
-          nav?.classList.remove('glass-e2');
-          nav?.classList.add('glass-e3');
-        } else {
-          // Top: standard glass
-          nav?.classList.remove('glass-e3');
-          nav?.classList.add('glass-e2');
-        }
-      });
-
-      // Mobile menu toggle
-      mobileMenuButton?.addEventListener('click', () => {
-        const isExpanded = mobileMenuButton.getAttribute('aria-expanded') === 'true';
-        mobileMenuButton.setAttribute('aria-expanded', (!isExpanded).toString());
-        mobileMenu?.classList.toggle('hidden');
-      });
-
-      // Close mobile menu when clicking a link
-      mobileMenu?.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => {
-          mobileMenu.classList.add('hidden');
-          mobileMenuButton?.setAttribute('aria-expanded', 'false');
-        });
-      });
+      import '@/scripts/site';
     </script>
-
-    <!-- Page Content -->
-    <main>
-      <slot />
-    </main>
   </body>
 </html>

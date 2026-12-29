@@ -1,0 +1,46 @@
+---
+// Floating capsule nav bar. It tightens once the page is scrolled, and on the
+// home page a glass pill (scripts/motion.ts) slides to the section in view.
+// The Blog link appears once a post is published.
+import { NAV_ITEMS } from '@/lib/constants';
+import { getPosts } from '@/lib/blog';
+
+interface Props {
+  /** True on the home page, where links are in-page anchors. */
+  home?: boolean;
+}
+const { home = false } = Astro.props;
+const path = Astro.url.pathname;
+
+// Off the home page, anchors point back to it and "Blog" goes to the blog index.
+const hasPosts = (await getPosts()).length > 0;
+const items = NAV_ITEMS.filter((item) => hasPosts || item.href !== '#writing').map((item) => {
+  if (home) return { ...item, current: false };
+  if (item.href === '#writing') return { ...item, href: '/blog', current: path.startsWith('/blog') };
+  return { ...item, href: `/${item.href}`, current: false };
+});
+
+// The ::after extends each link's tap area to 44px without making the bar taller.
+// Under 380px the links lose some side padding so the bar fits a 320px screen.
+const link =
+  "relative after:absolute after:inset-x-0 after:-inset-y-[8px] after:content-[''] rounded-full px-4 py-[0.6rem] text-[0.9rem] whitespace-nowrap transition-[background-color,padding] duration-300 scrolled:px-[0.8rem] scrolled:py-[0.45rem] scrolled:text-[0.8rem] max-[860px]:px-[0.7rem] max-[860px]:py-2 max-[860px]:text-[0.8rem] max-[380px]:px-2";
+---
+
+<header
+  class="lg-glass lg-smoke fixed top-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-[0.35rem] rounded-full p-[0.4rem] max-[860px]:gap-0 transition-[padding,gap] duration-400 ease-spring motion-reduce:transition-none scrolled:gap-0 scrolled:p-1"
+>
+  <a class:list={[link, 'font-bold text-white hover:bg-white/14 max-[860px]:hidden']} href={home ? '#top' : '/'} aria-label="Home">GM</a>
+  <nav class="relative flex" aria-label="Main" data-m-nav="x">
+    <span class="m-pill" aria-hidden="true"></span>
+    {items.map((item) => (
+      <a
+        class:list={[link, 'font-medium hover:text-white', item.current ? 'bg-white/18 text-white' : 'text-white/80']}
+        href={item.href}
+        aria-current={item.current ? 'page' : undefined}
+      >
+        {item.label}
+      </a>
+    ))}
+  </nav>
+  <a class:list={[link, 'bg-white font-semibold text-ink']} href={home ? '#contact' : '/#contact'}>Say hi</a>
+</header>

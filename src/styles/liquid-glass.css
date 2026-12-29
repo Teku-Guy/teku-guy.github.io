@@ -4,6 +4,7 @@
    cannot express: the glass material (pseudo-element layers, masks) and the
    motion states that ./motion.ts toggles from JavaScript.
    Layout lives in the markup as utility classes.
+   Imported by ./tailwind.css.
    ========================================================================== */
 
 @theme static {
@@ -14,7 +15,6 @@
   --color-orb-pink: #ff3d8b;
   --color-orb-blue: #0aa5ff;
   --color-orb-amber: #ffb020;
-  --color-live: #3ddc84;         /* "available" status dot */
 
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
 
@@ -25,12 +25,20 @@
 }
 
 /* State variants. The scripts set these on an ancestor:
-     live:      the intro has started (.is-live on the variant root)
-     still:     reduced motion (.is-static on the variant root)
-     scrolled:  the page is scrolled past the top (html[data-proto-scrolled]) */
+     live:      the intro has started (.is-live on the page root)
+     still:     reduced motion (.is-static on the page root)
+     scrolled:  the page is scrolled past the top (html[data-scrolled])
+   And one from the device:
+     touch:     a touch screen with no hover (phones, tablets). motion.ts tests
+                the same media query, so keep the two in step. */
 @custom-variant live (&:where(.is-live, .is-live *));
 @custom-variant still (&:where(.is-static, .is-static *));
-@custom-variant scrolled (&:where([data-proto-scrolled] *));
+@custom-variant scrolled (&:where([data-scrolled] *));
+@custom-variant touch {
+  @media (hover: none) and (pointer: coarse) {
+    @slot;
+  }
+}
 
 @layer components {
   .lg-root {
@@ -63,7 +71,7 @@
       0 1px 2px rgb(0 0 0 / 0.25),
       0 12px 36px -12px rgb(0 0 0 / 0.5);
   }
-  /* Specular sheen that follows the pointer (--mx/--my set by the switcher script) */
+  /* Specular sheen that follows the pointer (--mx/--my set by scripts/site.ts) */
   .lg-glass::before {
     content: "";
     position: absolute;
@@ -82,7 +90,7 @@
        - a hairline specular edge: a gradient stroke, bright where the light
          lands (top-left), fading out, then a softer bounce bottom-right
        - soft light gathered just inside the top and bottom edges */
-  html:not([data-proto-refract]) .lg-glass {
+  html:not([data-refract]) .lg-glass {
     box-shadow:
       inset 0 9px 12px -9px rgb(255 255 255 / 0.4),
       inset 0 -9px 12px -9px rgb(255 255 255 / 0.16),
@@ -90,7 +98,7 @@
       0 1px 2px rgb(0 0 0 / 0.25),
       0 12px 36px -12px rgb(0 0 0 / 0.5);
   }
-  html:not([data-proto-refract]) .lg-glass::after {
+  html:not([data-refract]) .lg-glass::after {
     content: "";
     position: absolute;
     inset: -1px;
@@ -110,18 +118,22 @@
   /* Captions sit on arbitrary screenshots (often white), so they get a dark tint for legibility */
   .lg-glass.lg-caption { background: --alpha(var(--color-smoke) / 50%); }
 
-  /* .lg-crisp on a variant root: the clearer, lighter glass used by variant D.
+  /* .lg-crisp on the page root: the clearer, lighter glass the site uses.
      .lg-smoke marks glass that carries labels over busy content (the nav bar). */
-  html:not([data-proto-refract]) .lg-crisp .lg-glass { --lg-blur: 12px; --lg-alpha: 0.06; text-shadow: 0 1px 4px rgb(0 0 0 / 0.4); }
-  html:not([data-proto-refract]) .lg-crisp .lg-glass.lg-smoke { --lg-blur: 16px; background: --alpha(var(--color-smoke) / 30%); }
-  html:not([data-proto-refract]) .lg-crisp .lg-glass.lg-caption { background: --alpha(var(--color-smoke) / 42%); }
+  html:not([data-refract]) .lg-crisp .lg-glass { --lg-blur: 12px; --lg-alpha: 0.06; text-shadow: 0 1px 4px rgb(0 0 0 / 0.4); }
+  html:not([data-refract]) .lg-crisp .lg-glass.lg-smoke { --lg-blur: 16px; background: --alpha(var(--color-smoke) / 30%); }
+  html:not([data-refract]) .lg-crisp .lg-glass.lg-caption { background: --alpha(var(--color-smoke) / 42%); }
   /* With real refraction the surface can be far clearer: the bent rim, not the
      frosting, is what makes it read as glass. */
-  html[data-proto-refract] .lg-crisp .lg-glass { --lg-blur: 1.5px; --lg-alpha: 0.025; text-shadow: 0 1px 4px rgb(0 0 0 / 0.4); }
-  html[data-proto-refract] .lg-crisp .lg-glass.lg-caption { --lg-blur: 5px; background: --alpha(var(--color-smoke) / 38%); }
-  html[data-proto-refract] .lg-crisp .lg-glass.lg-smoke { --lg-blur: 2.5px; background: --alpha(var(--color-smoke) / 24%); }
-  html[data-proto-refract] .lg-crisp .m-cursor { --lg-blur: 0px; --lg-alpha: 0.01; }
-  html[data-proto-refract] .lg-crisp .m-cursor.is-label { --lg-blur: 2px; --lg-alpha: 0.1; }
+  html[data-refract] .lg-crisp .lg-glass { --lg-blur: 1.5px; --lg-alpha: 0.025; text-shadow: 0 1px 4px rgb(0 0 0 / 0.4); }
+  html[data-refract] .lg-crisp .lg-glass.lg-caption { --lg-blur: 5px; background: --alpha(var(--color-smoke) / 38%); }
+  html[data-refract] .lg-crisp .lg-glass.lg-smoke { --lg-blur: 2.5px; background: --alpha(var(--color-smoke) / 24%); }
+  /* On a narrow screen the nav bar spans most of the width and body text scrolls
+     right behind its labels, so its glass is frosted and tinted more heavily. */
+  @media (max-width: 860px) {
+    html:not([data-refract]) .lg-crisp .lg-glass.lg-smoke { --lg-blur: 22px; background: --alpha(var(--color-smoke) / 60%); }
+    html[data-refract] .lg-crisp .lg-glass.lg-smoke { --lg-blur: 16px; background: --alpha(var(--color-smoke) / 60%); }
+  }
 
   /* ---------- Small shared pieces ---------- */
   .lg-btn {
@@ -132,12 +144,8 @@
   .lg-btn:active { scale: 0.97; }
   .lg-btn-solid { @apply rounded-full bg-white text-ink; }
 
-  .lg-dot {
-    @apply inline-block size-2 rounded-full bg-live;
-    box-shadow: 0 0 0 4px --alpha(var(--color-live) / 20%);
-  }
   .lg-ph {
-    @apply ml-2 inline-block rounded-full border border-dashed border-white/45 px-2 py-[0.1rem] align-middle text-[0.65rem] font-semibold tracking-[0.06em] text-white/70 uppercase;
+    @apply ml-2 inline-block rounded-full border border-dashed border-white/45 px-2 py-[0.1rem] align-middle text-[0.75rem] font-semibold tracking-[0.06em] text-white/70 uppercase;
   }
   .lg-thumb { @apply overflow-hidden bg-linear-135 from-[#3a2a7a] to-[#a02c6b]; }
   .lg-thumb img { @apply size-full object-cover; }
@@ -158,49 +166,12 @@
   .m-bg i:nth-child(4) { background: var(--color-orb-amber); opacity: 0.4; width: 30vmax; height: 30vmax; margin: -15vmax 0 0 -15vmax; }
   .m-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 10%, --alpha(var(--color-night) / 10%), --alpha(var(--color-night) / 78%)); }
 
-  /* Glass lens cursor */
-  .m-cursor { position: fixed; left: 0; top: 0; z-index: 60; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; margin: -1.25rem 0 0 -1.25rem; border-radius: 50%; pointer-events: none; opacity: 0; --lg-blur: 5px; --lg-alpha: 0.05; transition: width 0.4s var(--ease-spring), height 0.4s var(--ease-spring), margin 0.4s var(--ease-spring), opacity 0.3s; }
-  .m-cursor.is-on { opacity: 1; }
-  .m-cursor.is-hover { width: 4rem; height: 4rem; margin: -2rem 0 0 -2rem; }
-  .m-cursor.is-label { width: 6rem; height: 6rem; margin: -3rem 0 0 -3rem; --lg-alpha: 0.16; }
-  .m-cursor span { font-size: 0.8rem; font-weight: 650; opacity: 0; transition: opacity 0.2s; }
-  .m-cursor.is-label span { opacity: 1; }
-  @media (pointer: coarse) { .m-cursor { display: none; } }
+  /* Short-lived pieces of the [data-pop] click effects (motion.ts adds, animates and removes them):
+     a ring that spreads from the click, beads of glass that burst from it, and a band of light */
+  .m-ring { position: fixed; z-index: 55; width: 2.75rem; height: 2.75rem; margin: -1.375rem 0 0 -1.375rem; border-radius: 50%; border: 1.5px solid rgb(255 255 255 / 0.75); box-shadow: 0 0 18px rgb(255 255 255 / 0.28), inset 0 0 10px rgb(255 255 255 / 0.22); pointer-events: none; }
 
-  /* Lens cursor in the fallback. It cannot bend what is under it, so it is built
-     to read as a glass bead instead: the centre is left completely clear, blur
-     builds toward the edge (where a real lens distorts most), and the hairline
-     edge carries a faint prismatic tint. The cursor is a circle, so a radial
-     mask follows its outline exactly. */
-  html:not([data-proto-refract]) .m-cursor {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: rgb(255 255 255 / 0.015);
-    box-shadow:
-      inset 0 3px 5px -3px rgb(255 255 255 / 0.75),
-      inset 0 -4px 6px -4px rgb(255 255 255 / 0.3),
-      inset 0 0 8px 0 rgb(255 255 255 / 0.08),
-      0 4px 14px -4px rgb(0 0 0 / 0.5);
-  }
-  html:not([data-proto-refract]) .m-cursor::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: 50%;
-    pointer-events: none;
-    background: none;
-    mix-blend-mode: normal;
-    backdrop-filter: blur(6px) saturate(135%);
-    -webkit-backdrop-filter: blur(6px) saturate(135%);
-    -webkit-mask: radial-gradient(closest-side, transparent 46%, rgb(0 0 0 / 0.4) 74%, #000 100%);
-    mask: radial-gradient(closest-side, transparent 46%, rgb(0 0 0 / 0.4) 74%, #000 100%);
-  }
-  html:not([data-proto-refract]) .m-cursor::after {
-    background: conic-gradient(from 215deg, rgb(255 255 255 / 0.95), rgb(150 205 255 / 0.6), rgb(255 255 255 / 0.12), rgb(255 175 225 / 0.55), rgb(255 255 255 / 0.95));
-  }
-  /* When it carries a label it needs a tinted body to stay readable */
-  html:not([data-proto-refract]) .m-cursor.is-label { background: --alpha(var(--color-smoke) / 42%); }
+  .m-drop { position: fixed; z-index: 55; margin: -0.3rem 0 0 -0.3rem; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.38) 45%, rgb(255 255 255 / 0.14)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55), 0 2px 8px rgb(0 0 0 / 0.3); }
+  .m-sheen { position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.6) 50%, transparent 60%) 100% 0 / 250% 100% no-repeat; }
 
   /* Nav pill that slides to the section in view */
   [data-m-nav] a { position: relative; }
@@ -214,7 +185,7 @@
   .lg-motion.is-live [data-intro] { opacity: 1; translate: none; filter: none; }
 
   /* Scroll reveals */
-  .m-w { display: inline-block; overflow: hidden; margin-right: 0.22em; padding-bottom: 0.12em; vertical-align: top; }
+  .m-w { display: inline-block; overflow: hidden; padding-bottom: 0.12em; vertical-align: top; }
   .m-w > span { display: inline-block; transform: translateY(110%); transition: transform 1s var(--ease-glide); transition-delay: calc(var(--i) * 80ms); }
   .is-in .m-w > span { transform: none; }
   .lg-motion [data-rise] { opacity: 0; translate: 0 44px; filter: blur(8px); transition: opacity 0.9s calc(var(--i, 0) * 90ms), translate 0.9s var(--ease-glide) calc(var(--i, 0) * 90ms), filter 0.9s calc(var(--i, 0) * 90ms), transform 0.5s var(--ease-glide), scale 0.45s var(--ease-spring), background 0.2s; }
@@ -225,11 +196,33 @@
   :where(.lg-motion [data-tilt]) { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
   :where(.lg-motion [data-magnetic]) { translate: var(--tx, 0px) var(--ty, 0px); }
 
+  /* Failsafe: the intro and the reveals start hidden and wait for motion.ts. If
+     it has not started after 3s (blocked, failed, or still loading), show them
+     anyway. BaseLayout does the same at once when scripting is off. */
+  @keyframes m-failsafe { to { opacity: 1; translate: none; filter: none; transform: none; } }
+  .lg-motion:not(.is-live) :is(.m-ch, [data-intro], [data-rise], [data-m-portrait] > *) { animation: m-failsafe 0.5s 3s forwards; }
+
   /* Reduced motion: everything is simply visible */
   .lg-motion.is-static .m-ch, .lg-motion.is-static [data-intro], .lg-motion.is-static [data-rise], .lg-motion.is-static .m-w > span { opacity: 1; translate: none; transform: none; filter: none; transition: none; }
   .lg-motion.is-static [data-m-scrolltext] span { opacity: 1; }
-  .lg-motion.is-static .m-cursor { display: none; }
   @media (prefers-reduced-motion: reduce) {
     .lg-btn { transition: none; }
   }
+
+  /* ---------- Long-form text (blog posts) ---------- */
+  .lg-prose { @apply text-[1.1rem] leading-[1.75] text-white/85; }
+  .lg-prose > * + * { margin-top: 1.25em; }
+  .lg-prose h2 { @apply mt-[2.2em] text-[1.7rem] leading-tight font-bold tracking-[-0.025em] text-white; }
+  .lg-prose h3 { @apply mt-[1.8em] text-[1.3rem] leading-snug font-semibold tracking-[-0.02em] text-white; }
+  .lg-prose a { @apply text-white underline decoration-white/40 underline-offset-[0.2em] hover:decoration-white; }
+  .lg-prose strong { @apply font-semibold text-white; }
+  .lg-prose ul { @apply list-disc pl-6; }
+  .lg-prose ol { @apply list-decimal pl-6; }
+  .lg-prose li + li { margin-top: 0.4em; }
+  .lg-prose blockquote { @apply border-l-2 border-white/30 pl-5 text-white/70 italic; }
+  .lg-prose code { @apply rounded-md bg-white/10 px-[0.35em] py-[0.15em] font-mono text-[0.9em]; }
+  .lg-prose pre { @apply overflow-x-auto rounded-2xl border border-white/10 bg-night/70 p-5 text-[0.9rem] leading-relaxed; }
+  .lg-prose pre code { @apply bg-transparent p-0; }
+  .lg-prose img { @apply rounded-2xl; }
+  .lg-prose hr { @apply border-white/15; }
 }

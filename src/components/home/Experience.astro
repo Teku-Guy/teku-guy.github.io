@@ -1,0 +1,45 @@
+---
+// Experience: a timeline whose line draws itself with scroll, then education.
+// Both lists are inset by the same 2rem so their dates and titles share columns.
+import { EXPERIENCE, EDUCATION } from '@/data/experience';
+import { block, h2, heading, kicker, when } from '@/components/site/classes';
+
+const row =
+  'grid grid-cols-[11rem_1fr_auto] items-baseline gap-6 border-b border-white/14 py-[1.6rem] max-[860px]:grid-cols-1 max-[860px]:gap-[0.3rem]';
+---
+
+<section id="experience" class={block}>
+  <div class={heading}><h2 class={h2} data-reveal>Experience</h2></div>
+  <div class="relative pl-8" data-m-timeline>
+    <i class="absolute top-2 bottom-2 left-0 w-0.5 bg-white/14" aria-hidden="true">
+      <i class="block size-full origin-top bg-linear-to-b from-white to-[#ff7ab8] [transform:scaleY(0)]" data-m-line></i>
+    </i>
+    {EXPERIENCE.map((e, i) => (
+      <div class={row} data-rise style={`--i:${Math.min(i, 3)}`}>
+        <span class={when}>{e.when}</span>
+        <div>
+          <h3 class="text-[1.5rem] font-semibold tracking-[-0.02em]">{e.role}</h3>
+          <p class="mt-1 max-w-[44rem] text-white/70">{e.note}</p>
+        </div>
+        <span class="text-right text-white/80 max-[860px]:text-left">
+          {e.org}
+          {e.place && <span class="block text-[0.9rem] text-white/70">{e.place}</span>}
+        </span>
+      </div>
+    ))}
+  </div>
+
+  <h3 class:list={[kicker, 'mt-20 mb-2']}>Education</h3>
+  <div class="pl-8">
+    {EDUCATION.map((s, i) => (
+      <div class={row} data-rise style={`--i:${i}`}>
+        <span class={when}>{s.when}</span>
+        <h4 class="text-[1.25rem] font-semibold tracking-[-0.02em]">{s.credential}</h4>
+        <span class="text-right text-white/80 max-[860px]:text-left">
+          {s.school}
+          {s.detail && <span class="block text-[0.9rem] text-white/70">{s.detail}</span>}
+        </span>
+      </div>
+    ))}
+  </div>
+</section>

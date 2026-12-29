@@ -1,0 +1,110 @@
+---
+// PROTOTYPE — THROWAWAY. Do not ship.
+// Question: what should the home page layout look like in Liquid Glass?
+// Plan: three structurally different variants of "/", switchable via
+// ?variant=A|B|C (plus "current" as the baseline), on the existing route.
+// Only mounted in dev — see src/pages/index.astro.
+import './prototype.css';
+import VariantA from './VariantA.astro';
+import VariantB from './VariantB.astro';
+import VariantC from './VariantC.astro';
+import VariantD from './VariantD.astro';
+
+const variants = [
+  { key: 'current', name: 'Current page' },
+  { key: 'A', name: 'Capsule bar + shelf' },
+  { key: 'B', name: 'Floating sidebar' },
+  { key: 'C', name: 'Bento widgets' },
+  { key: 'D', name: 'Immersive motion' },
+];
+
+const switchBtn = 'size-8 cursor-pointer rounded-[0.35rem] bg-[#111] text-base text-[#fde047] hover:bg-[#333]';
+---
+
+<div data-proto="A" hidden><VariantA /></div>
+<div data-proto="B" hidden><VariantB /></div>
+<div data-proto="C" hidden><VariantC /></div>
+<div data-proto="D" hidden><VariantD /></div>
+
+<!-- Switcher: deliberately NOT glass, so it never reads as part of the design -->
+<div
+  class="proto-switcher fixed bottom-4 left-1/2 z-[10000] flex -translate-x-1/2 items-center gap-1 rounded-[0.6rem] border-2 border-[#111] bg-[#fde047] p-[0.3rem] font-mono text-[0.8rem] leading-none font-semibold text-[#111] shadow-[4px_4px_0_#111]"
+  data-variants={JSON.stringify(variants)}
+>
+  <button class={switchBtn} type="button" data-dir="-1" aria-label="Previous variant">←</button>
+  <output class="min-w-60 px-3 text-center whitespace-nowrap"></output>
+  <button class={switchBtn} type="button" data-dir="1" aria-label="Next variant">→</button>
+</div>
+
+<script is:inline>
+  (function () {
+    var bar = document.querySelector('.proto-switcher');
+    var variants = JSON.parse(bar.dataset.variants);
+    var keys = variants.map(function (v) { return v.key; });
+    var panes = document.querySelectorAll('[data-proto]');
+    var label = bar.querySelector('output');
+    var current = new URLSearchParams(location.search).get('variant');
+    if (keys.indexOf(current) === -1) current = 'current';
+
+    function show(key, push) {
+      current = key;
+      document.documentElement.dataset.protoVariant = key;
+      panes.forEach(function (p) { p.hidden = p.dataset.proto !== key; });
+      var v = variants[keys.indexOf(key)];
+      label.textContent = 'PROTOTYPE · ' + v.key + ' (' + v.name + ')';
+      if (push) {
+        var url = new URL(location.href);
+        url.searchParams.set('variant', key);
+        url.hash = '';
+        history.replaceState(null, '', url);
+        window.scrollTo(0, 0);
+      }
+      document.dispatchEvent(new CustomEvent('proto:change', { detail: key }));
+    }
+    function step(dir) {
+      var i = (keys.indexOf(current) + dir + keys.length) % keys.length;
+      show(keys[i], true);
+    }
+
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (b) step(Number(b.dataset.dir));
+    });
+    document.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'ArrowRight') step(1);
+    });
+
+    // Shrink floating bars once the page scrolls
+    function onScroll() {
+      if (window.scrollY > 40) document.documentElement.dataset.protoScrolled = '';
+      else delete document.documentElement.dataset.protoScrolled;
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // Specular sheen follows the pointer across each glass surface
+    document.addEventListener('pointermove', function (e) {
+      var g = e.target.closest && e.target.closest('.lg-glass');
+      if (!g) return;
+      var r = g.getBoundingClientRect();
+      g.style.setProperty('--mx', ((e.clientX - r.left) / r.width) * 100 + '%');
+      g.style.setProperty('--my', ((e.clientY - r.top) / r.height) * 100 + '%');
+    }, { passive: true });
+
+    show(current, false);
+    onScroll();
+  })();
+</script>
+
+<script>
+  // Shared motion layer for every variant that opts in with [data-motion]
+  import { mountMotion } from './motion';
+  document.querySelectorAll('[data-motion]').forEach((root) => mountMotion(root));
+
+  // Real edge refraction for every glass surface (Chromium only; no-op elsewhere)
+  import { mountGlass } from './glass';
+  mountGlass(document);
+</script>

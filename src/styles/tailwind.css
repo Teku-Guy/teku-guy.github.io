@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* The dev-only layout prototype has its own Tailwind build (see
+   src/components/prototype/prototype.css); keep its classes out of this one. */
+@source not "../components/prototype";
+
 @theme {
   /* ========================================================================
      LIQUID GLASS COLOR SYSTEM

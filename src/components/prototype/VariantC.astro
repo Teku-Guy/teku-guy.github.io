@@ -1,0 +1,182 @@
+---
+// PROTOTYPE — THROWAWAY. Variant C: "Bento widgets".
+// The whole site is one dense board of glass tiles, like a home screen of
+// widgets. No sections and almost no scrolling. Glass is on the content itself.
+// Motion (./motion.ts): tiles deal in one after another, every tile tilts in
+// 3D under the pointer, the name builds letter by letter, plus the shared
+// reactive backdrop, lens cursor and magnetic button.
+// Styling: Tailwind utilities here; glass material, tokens and motion states
+// in ./liquid-glass.css.
+import { SITE_CONFIG, ABOUT_TEXT, SKILLS, SOCIAL_LINKS } from '@/lib/constants';
+import portfolio from '@/data/portfolio.json';
+import { EXPERIENCE, POSTS } from './placeholder';
+
+const [feature, ...others] = portfolio;
+const skills = SKILLS.flatMap((c) => c.skills);
+let n = 0;
+const lines = SITE_CONFIG.name.split(' ').map((word) => [...word].map((ch) => ({ ch, i: n++ })));
+
+// Repeated class sets
+const board = 'mx-auto max-w-[84rem]';
+const tile = 'overflow-hidden rounded-[2rem] hover:scale-[1.012]';
+const pad = 'p-[1.4rem]';
+const label = 'mb-3 text-[0.72rem] font-semibold tracking-[0.12em] uppercase';
+const topLink = 'rounded-full px-[0.9rem] py-2 text-[0.85rem]';
+const cover = 'absolute inset-0';
+const cap =
+  'lg-glass lg-caption absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-[1.35rem] py-[0.85rem] pr-[0.85rem] pl-[1.15rem]';
+const capTitle = 'text-[1.1rem] font-[650]';
+const capNote = 'text-[0.78rem] text-white/75';
+const capLink = 'rounded-full bg-white/18 px-[0.85rem] py-[0.45rem] text-[0.78rem] font-semibold hover:bg-white hover:text-ink';
+const mini = 'grid grid-cols-[1fr_auto] gap-3 border-t border-white/16 py-[0.7rem]';
+const miniTitle = 'text-[0.98rem] font-semibold';
+const miniWhen = 'text-[0.78rem] whitespace-nowrap text-white/60';
+---
+
+<div class="lg-root lg-motion px-[clamp(0.75rem,2vw,1.5rem)] pt-4 pb-28" data-motion>
+  <div class="m-bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="m-cursor lg-glass" aria-hidden="true"><span></span></div>
+
+  <header
+    class:list={[board, 'lg-glass mb-4 flex items-center justify-between gap-4 rounded-full py-[0.4rem] pr-[0.4rem] pl-[1.2rem]']}
+    data-intro
+    style="--i:-7"
+  >
+    <strong class="text-[0.95rem]">{SITE_CONFIG.name}</strong>
+    <nav class="flex gap-1">
+      {[['work', 'Work'], ['experience', 'Experience'], ['writing', 'Blog']].map(([id, text]) => (
+        <a class:list={[topLink, 'text-white/82 hover:bg-white/14 max-[980px]:hidden']} href={`#c-${id}`}>{text}</a>
+      ))}
+      <a class:list={[topLink, 'bg-white font-semibold text-ink']} data-magnetic href={`mailto:${SITE_CONFIG.email}`}>Say hi</a>
+    </nav>
+  </header>
+
+  <div class:list={[board, 'grid auto-rows-[9.5rem] grid-cols-12 gap-4 max-[980px]:grid-cols-6 max-[560px]:auto-rows-[8.5rem]']}>
+    <div
+      class:list={[tile, 'lg-glass lg-thumb col-span-3 row-span-3 max-[980px]:row-span-2 max-[560px]:col-span-6']}
+      data-tilt="8"
+      data-intro
+      style="--i:-6"
+    >
+      <img src="/profile.jpg" alt={SITE_CONFIG.name} />
+    </div>
+
+    <div class:list={[tile, pad, 'lg-glass col-span-6 row-span-2 flex flex-col justify-end']} data-tilt="5" data-intro style="--i:-5">
+      <h1 class="origin-bottom-left text-[length:clamp(2rem,4.4vw,4rem)] leading-[0.95] font-bold tracking-[-0.04em]" aria-label={SITE_CONFIG.name}>
+        {lines.map((line) => (
+          <span class="m-line" aria-hidden="true">
+            {line.map((c) => <span class="m-ch" style={`--i:${c.i + 6}`}>{c.ch}</span>)}
+          </span>
+        ))}
+      </h1>
+      <p class="mt-3 text-[1.05rem] text-white/78">Developer · Musician · Creator of elegant digital experiences.</p>
+    </div>
+
+    <div
+      class:list={[tile, pad, 'lg-glass lg-clear col-span-3 flex flex-col justify-between max-[560px]:col-span-6']}
+      data-tilt="14"
+      data-intro
+      style="--i:-4"
+    >
+      <p class:list={[label, 'text-white/62']}>Status</p>
+      <b class="flex items-center gap-[0.6rem] text-[1.15rem] font-semibold"><span class="lg-dot"></span> Available</b>
+    </div>
+
+    <div class:list={[tile, pad, 'lg-glass lg-clear col-span-3 max-[560px]:col-span-6']} data-tilt="14" data-intro style="--i:-3">
+      <p class:list={[label, 'text-white/62']}>Elsewhere</p>
+      <div class="flex flex-wrap gap-[0.35rem]">
+        {SOCIAL_LINKS.filter((s) => s.icon !== 'mail').map((s) => (
+          <a class="rounded-full bg-white/12 px-3 py-[0.4rem] text-[0.78rem] hover:bg-white/25" href={s.url} target="_blank" rel="noopener noreferrer">
+            {s.name}
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <div class:list={[tile, pad, 'lg-glass col-span-6 max-[980px]:row-span-2']} data-tilt="6" data-intro style="--i:-2">
+      <p class:list={[label, 'text-white/62']}>About</p>
+      <p class="line-clamp-4 text-[0.92rem] leading-normal text-white/80">{ABOUT_TEXT.intro}</p>
+    </div>
+
+    <a
+      class:list={[tile, pad, 'col-span-3 flex flex-col justify-between bg-white/92 text-ink max-[560px]:col-span-6']}
+      data-tilt="14"
+      data-intro
+      data-cursor="Email"
+      style="--i:-1"
+      href={`mailto:${SITE_CONFIG.email}`}
+    >
+      <p class:list={[label, 'text-ink/60']}>Contact</p>
+      <b class="text-[1.35rem] leading-[1.1] font-bold tracking-[-0.02em]">Let's build something →</b>
+    </a>
+
+    <article
+      id="c-work"
+      class:list={[tile, 'lg-glass lg-thumb col-span-7 row-span-3 max-[980px]:col-span-6']}
+      data-tilt="5"
+      data-rise
+      data-cursor="Open"
+    >
+      <img class={cover} src={feature.image} alt="" loading="lazy" onerror="this.remove()" />
+      <div class={cap}>
+        <div>
+          <h3 class={capTitle}>{feature.name}</h3>
+          <p class={capNote}>{feature.tech.slice(0, 4).join(' · ')}</p>
+        </div>
+        <a class={capLink} href={feature.deploy} target="_blank" rel="noopener noreferrer">Open</a>
+      </div>
+    </article>
+
+    <div
+      id="c-experience"
+      class:list={[tile, pad, 'lg-glass col-span-5 row-span-3 max-[980px]:col-span-6']}
+      data-tilt="6"
+      data-rise
+      style="--i:1"
+    >
+      <p class:list={[label, 'text-white/62']}>Experience <span class="lg-ph">placeholder</span></p>
+      {EXPERIENCE.map((e) => (
+        <div class={mini}>
+          <div><h3 class={miniTitle}>{e.role}</h3><p class="text-[0.82rem] text-white/66">{e.org}</p></div>
+          <span class={miniWhen}>{e.when}</span>
+        </div>
+      ))}
+    </div>
+
+    {others.slice(0, 3).map((p, i) => (
+      <article
+        class:list={[tile, 'lg-glass lg-thumb col-span-4 row-span-2 max-[980px]:col-span-3 max-[560px]:col-span-6']}
+        data-tilt="9"
+        data-rise
+        data-cursor="Open"
+        style={`--i:${i}`}
+      >
+        <img class={cover} src={p.image} alt="" loading="lazy" onerror="this.remove()" />
+        <div class={cap}>
+          <div>
+            <h3 class={capTitle}>{p.name}</h3>
+            <p class={capNote}>{p.tech.slice(0, 2).join(' · ')}</p>
+          </div>
+          <a class={capLink} href={p.deploy} target="_blank" rel="noopener noreferrer">Open</a>
+        </div>
+      </article>
+    ))}
+
+    <div class:list={[tile, pad, 'lg-glass col-span-6 row-span-2']} data-tilt="6" data-rise>
+      <p class:list={[label, 'text-white/62']}>Toolkit</p>
+      <div class="flex flex-wrap gap-[0.35rem]">
+        {skills.map((s) => <span class="rounded-full bg-white/12 px-[0.7rem] py-[0.35rem] text-[0.8rem]">{s}</span>)}
+      </div>
+    </div>
+
+    <div id="c-writing" class:list={[tile, pad, 'lg-glass col-span-6 row-span-2']} data-tilt="6" data-rise style="--i:1">
+      <p class:list={[label, 'text-white/62']}>Blog <span class="lg-ph">placeholder</span></p>
+      {POSTS.map((p) => (
+        <div class={mini}>
+          <div><h3 class={miniTitle}>{p.title}</h3></div>
+          <span class={miniWhen}>{p.when}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>

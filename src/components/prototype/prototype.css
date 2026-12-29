@@ -1,0 +1,21 @@
+/* ==========================================================================
+   PROTOTYPE — THROWAWAY. Do not ship.
+   Tailwind CSS v4 entry for the Liquid Glass layout variants (?variant=A|B|C|D
+   on "/", dev only). It is a second, self-contained Tailwind build so that
+   nothing from the prototype reaches the production stylesheet:
+     - no preflight here (the site's own Tailwind build already provides it)
+     - utilities are generated only from the files in this folder
+     - src/styles/tailwind.css excludes this folder from its own scan
+   When a variant is built into the real site, move liquid-glass.css into
+   src/styles and import it from tailwind.css instead.
+   ========================================================================== */
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "./liquid-glass.css";
+
+@source "./";
+
+/* Hide the real site nav while a prototype variant is showing */
+html[data-proto-variant]:not([data-proto-variant="current"]) #nav-bar { display: none; }

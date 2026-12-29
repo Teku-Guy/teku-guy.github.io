@@ -1,0 +1,175 @@
+---
+// PROTOTYPE — THROWAWAY. Variant B: "Floating sidebar".
+// Identity and navigation live in one persistent glass sidebar (desktop-app
+// feel). No hero: the content column is a dense document made of rows.
+// Motion (./motion.ts): sidebar builds in piece by piece, a pill tracks the
+// section in view, rows rise in, the intro line reveals word by word, plus the
+// shared reactive backdrop, lens cursor and magnetic button.
+// Styling: Tailwind utilities here; glass material, tokens and motion states
+// in ./liquid-glass.css.
+import { SITE_CONFIG, ABOUT_TEXT, SKILLS, SOCIAL_LINKS } from '@/lib/constants';
+import portfolio from '@/data/portfolio.json';
+import { EXPERIENCE, POSTS } from './placeholder';
+
+const nav = [
+  ['about', 'About', null, -4],
+  ['work', 'Work', portfolio.length, -3.5],
+  ['experience', 'Experience', EXPERIENCE.length, -3],
+  ['writing', 'Blog', POSTS.length, -2.5],
+  ['skills', 'Skills', null, -2],
+  ['contact', 'Contact', null, -1.5],
+];
+
+// Repeated class sets
+const section = 'scroll-mt-8 pb-18';
+const kicker = 'mb-4 text-[0.78rem] font-semibold tracking-[0.12em] text-white/60 uppercase';
+const body = 'mt-5 text-[1.05rem] leading-[1.7] text-white/78';
+const list = 'border-t border-white/16';
+const item = 'grid items-center gap-[1.1rem] rounded-lg border-b border-white/16 px-2 py-[0.9rem] hover:bg-white/7';
+const textItem = 'grid grid-cols-[9rem_1fr] items-baseline gap-[1.1rem] rounded-lg border-b border-white/16 px-2 py-[0.9rem] hover:bg-white/7';
+const itemTitle = 'text-[1.05rem] font-semibold';
+const itemNote = 'mt-[0.15rem] text-[0.85rem] text-white/66';
+const when = 'text-[0.85rem] text-white/60';
+---
+
+<div class="lg-root lg-motion grid grid-cols-[19rem_minmax(0,1fr)] max-[860px]:grid-cols-1" data-motion>
+  <div class="m-bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="m-cursor lg-glass" aria-hidden="true"><span></span></div>
+
+  <aside
+    class="lg-glass lg-thick sticky top-3 my-3 ml-3 flex h-[calc(100vh-1.5rem)] flex-col rounded-[1.75rem] px-4 pt-6 pb-4 max-[860px]:top-2 max-[860px]:z-40 max-[860px]:m-2 max-[860px]:h-auto max-[860px]:flex-row max-[860px]:items-center max-[860px]:gap-3 max-[860px]:p-3"
+  >
+    <div class="px-2 max-[860px]:flex max-[860px]:items-center max-[860px]:gap-3 max-[860px]:p-0" data-intro style="--i:-6">
+      <img class="size-18 rounded-[1.4rem] object-cover max-[860px]:size-10 max-[860px]:rounded-[0.8rem]" src="/profile.jpg" alt={SITE_CONFIG.name} />
+      <div>
+        <h1 class="mt-4 text-[1.35rem] font-bold tracking-[-0.02em] max-[860px]:m-0 max-[860px]:text-[1rem]">{SITE_CONFIG.name}</h1>
+        <p class="mt-[0.2rem] text-[0.88rem] text-white/70 max-[860px]:hidden">Developer · Musician · Creator</p>
+      </div>
+    </div>
+    <p class="mx-2 mt-4 flex items-center gap-[0.55rem] text-[0.8rem] text-white/80 max-[860px]:hidden" data-intro style="--i:-5">
+      <span class="lg-dot"></span> Available for opportunities
+    </p>
+
+    <nav class="relative mt-6 flex flex-col gap-[0.15rem] max-[860px]:hidden" data-m-nav="y">
+      <span class="m-pill rounded-[0.8rem]" aria-hidden="true"></span>
+      {nav.map(([id, label, count, i]) => (
+        <a
+          class="flex justify-between rounded-[0.8rem] px-3 py-[0.6rem] text-[0.95rem] font-medium text-white/82 hover:text-white"
+          href={`#b-${id}`}
+          data-intro
+          style={`--i:${i}`}
+        >
+          {label}
+          {count !== null && <small class="text-[0.75rem] text-white/50">{count}</small>}
+        </a>
+      ))}
+    </nav>
+
+    <div class="mt-auto max-[860px]:m-0 max-[860px]:ml-auto" data-intro style="--i:-1">
+      <a class="lg-btn lg-btn-solid w-full justify-center" data-magnetic href={`mailto:${SITE_CONFIG.email}`}>Get in touch</a>
+      <div class="mt-3 flex flex-wrap gap-[0.3rem] max-[860px]:hidden">
+        {SOCIAL_LINKS.filter((s) => s.icon !== 'mail').map((s) => (
+          <a class="rounded-full bg-white/10 px-[0.65rem] py-[0.35rem] text-[0.74rem] hover:bg-white/22" href={s.url} target="_blank" rel="noopener noreferrer">
+            {s.name}
+          </a>
+        ))}
+      </div>
+    </div>
+  </aside>
+
+  <main class="max-w-[54rem] px-[clamp(1.5rem,5vw,5rem)] pt-20 pb-32 max-[860px]:pt-10">
+    <section id="b-about" class={section}>
+      <p class={kicker} data-rise>About</p>
+      <h2 class="text-[length:clamp(1.9rem,3.6vw,3rem)] leading-[1.1] font-[650] tracking-[-0.03em]" data-reveal>
+        I build for the web, make music, and like it when both feel effortless.
+      </h2>
+      <p class={body} data-rise style="--i:3">{ABOUT_TEXT.intro}</p>
+      <p class={body} data-rise style="--i:4">{ABOUT_TEXT.education}</p>
+    </section>
+
+    <section id="b-work" class={section}>
+      <p class={kicker} data-rise>Work</p>
+      <div class={list}>
+        {portfolio.map((p, i) => (
+          <div class:list={[item, 'grid-cols-[5.5rem_1fr_auto] max-[860px]:grid-cols-[4rem_1fr]']} data-rise style={`--i:${Math.min(i, 4)}`}>
+            <div class="lg-thumb aspect-16/10 w-22 rounded-[0.7rem] max-[860px]:w-16">
+              <img src={p.image} alt="" loading="lazy" onerror="this.remove()" />
+            </div>
+            <div>
+              <h3 class={itemTitle}>{p.name}</h3>
+              <p class={itemNote}>{p.tech.join(' · ')}</p>
+            </div>
+            <div class="flex gap-[0.35rem] max-[860px]:col-start-2">
+              {[['Code', p.github], ['Live', p.deploy]].map(([label, url]) => (
+                <a
+                  class="rounded-full bg-white/12 px-[0.8rem] py-[0.4rem] text-[0.78rem] font-semibold hover:bg-white hover:text-ink"
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {label}
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="b-experience" class={section}>
+      <p class={kicker} data-rise>Experience <span class="lg-ph">placeholder</span></p>
+      <div class={list}>
+        {EXPERIENCE.map((e, i) => (
+          <div class={textItem} data-rise style={`--i:${i}`}>
+            <span class={when}>{e.when}</span>
+            <div>
+              <h3 class={itemTitle}>{e.role} · {e.org}</h3>
+              <p class={itemNote}>{e.note}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="b-writing" class={section}>
+      <p class={kicker} data-rise>Blog <span class="lg-ph">placeholder</span></p>
+      <div class={list}>
+        {POSTS.map((p, i) => (
+          <a class={textItem} data-rise data-cursor="Read" style={`--i:${i}`} href="#b-writing">
+            <span class={when}>{p.when}</span>
+            <div>
+              <h3 class={itemTitle}>{p.title}</h3>
+              <p class={itemNote}>{p.blurb}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section id="b-skills" class={section}>
+      <p class={kicker} data-rise>Skills</p>
+      <div class="grid grid-cols-2 gap-8 max-[860px]:grid-cols-1">
+        {SKILLS.map((c, i) => (
+          <div data-rise style={`--i:${i * 2}`}>
+            <h3 class="mb-[0.6rem] text-[1rem] font-semibold">{c.title}</h3>
+            <ul>
+              {c.skills.map((s) => <li class="border-b border-white/12 py-[0.45rem] text-[0.92rem] text-white/80">{s}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="b-contact" class={section}>
+      <p class={kicker} data-rise>Contact</p>
+      <a
+        class="text-[length:clamp(1.4rem,3vw,2.2rem)] font-[650] tracking-[-0.02em] underline decoration-white/40 underline-offset-[0.2em]"
+        data-rise
+        data-cursor="Email"
+        href={`mailto:${SITE_CONFIG.email}`}
+      >
+        {SITE_CONFIG.email}
+      </a>
+    </section>
+  </main>
+</div>

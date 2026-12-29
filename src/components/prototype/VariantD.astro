@@ -1,0 +1,193 @@
+---
+// PROTOTYPE — THROWAWAY. Variant D: "Immersive motion".
+// Variant A's structure (big type, glass only on the floating layer) rebuilt
+// around JavaScript animation: intro sequence, pointer-reactive backdrop,
+// glass lens cursor, scroll-pinned horizontal work reel, scroll-lit text,
+// velocity-driven marquee. Animation is driven by ./motion.ts (vanilla JS).
+// Styling: Tailwind utilities here; glass material, tokens and motion states
+// in ./liquid-glass.css.
+import { SITE_CONFIG, ABOUT_TEXT, SOCIAL_LINKS } from '@/lib/constants';
+import portfolio from '@/data/portfolio.json';
+import { EXPERIENCE, POSTS } from './placeholder';
+import GlassBar from './GlassBar.astro';
+
+let n = 0;
+const lines = SITE_CONFIG.name.split(' ').map((word) => [...word].map((ch) => ({ ch, i: n++ })));
+const total = String(portfolio.length).padStart(2, '0');
+
+// Repeated class sets
+const block = 'mx-auto max-w-[78rem] px-gutter pt-36 pb-24';
+const h2 = 'text-[length:clamp(2.2rem,6vw,5rem)] leading-none font-bold tracking-[-0.04em]';
+const heading = 'mb-10 flex items-center gap-2';
+const when = 'text-[0.9rem] text-white/60 tabular-nums';
+const tilt = '[transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))]';
+---
+
+<div class="lg-root lg-motion lg-crisp" data-motion>
+  <div class="m-bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="m-cursor lg-glass" aria-hidden="true"><span></span></div>
+
+  <GlassBar prefix="d" smoke />
+
+  <!-- Hero -->
+  <section id="d-top" class="relative flex min-h-screen flex-col justify-end px-gutter pt-36 pb-16">
+    <div
+      class="absolute top-[14vh] right-[clamp(1.25rem,7vw,7rem)] w-[min(31vw,25rem)] will-change-transform perspective-[900px] max-[860px]:relative max-[860px]:top-auto max-[860px]:right-auto max-[860px]:mb-8 max-[860px]:w-[min(60vw,16rem)]"
+      data-m-portrait
+    >
+      <div
+        class="aspect-4/5 overflow-hidden rounded-[2.5rem] opacity-0 shadow-[0_40px_100px_-30px_rgb(0_0_0/0.85)] [transform:scale(0.86)_rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] [transition:transform_0.6s_var(--ease-glide),opacity_1.2s_0.5s] after:pointer-events-none after:absolute after:inset-0 after:bg-[radial-gradient(60%_60%_at_var(--gx,50%)_var(--gy,0%),rgb(255_255_255/0.28),transparent_65%)] after:mix-blend-screen live:opacity-100 live:[transform:scale(1)_rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] still:opacity-100 still:[transform:none] still:[transition:none]"
+        data-tilt
+      >
+        <img class="size-full scale-[1.12] object-cover" src="/profile.jpg" alt={SITE_CONFIG.name} />
+      </div>
+    </div>
+    <p class="mb-5 flex items-center gap-[0.6rem] text-[0.9rem] text-white/80" data-intro style="--i:0">
+      <span class="lg-dot"></span> Available for opportunities
+    </p>
+    <h1
+      class="relative z-1 origin-bottom-left text-[length:clamp(3.6rem,15.5vw,15.5rem)] leading-[0.86] font-bold tracking-[-0.055em] will-change-[transform,opacity]"
+      aria-label={SITE_CONFIG.name}
+      data-m-name
+    >
+      {lines.map((line) => (
+        <span class="m-line" aria-hidden="true">
+          {line.map((c) => <span class="m-ch" style={`--i:${c.i}`}>{c.ch}</span>)}
+        </span>
+      ))}
+    </h1>
+    <div class="relative z-1 mt-8 flex flex-wrap items-center justify-between gap-6">
+      <p class="max-w-[26rem] text-[length:clamp(1.05rem,1.5vw,1.35rem)] leading-[1.45] text-white/80" data-intro style="--i:1">
+        Developer · Musician · Creator of elegant digital experiences.
+      </p>
+      <div class="flex flex-wrap gap-3" data-intro style="--i:2">
+        <a class="lg-btn lg-btn-solid" data-magnetic href="#d-work">View work →</a>
+        <a class="lg-btn lg-glass rounded-full" data-magnetic href="#d-contact">Get in touch</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Work: vertical scroll drives a pinned horizontal reel -->
+  <section
+    id="d-work"
+    class="relative h-[calc(100vh+var(--n)*55vh)] still:h-auto still:py-16"
+    style={`--n:${portfolio.length}`}
+    data-m-work
+  >
+    <div class="sticky top-0 flex h-screen flex-col justify-center gap-7 overflow-hidden still:static still:h-auto still:overflow-visible">
+      <div class="flex items-end justify-between gap-4 px-gutter pt-12">
+        <h2 class={h2} data-reveal>Selected work</h2>
+        <span class="text-[0.95rem] text-white/60 tabular-nums">
+          <b class="text-[1.6rem] font-[650] text-white" data-m-count>01</b> / {total}
+        </span>
+      </div>
+      <div class="flex w-max gap-6 px-gutter will-change-transform perspective-[1200px] still:w-auto still:overflow-x-auto" data-m-track>
+        {portfolio.map((p) => (
+          <a
+            class:list={['lg-thumb group relative h-[min(54vh,30rem)] w-[min(76vw,36rem)] flex-none rounded-[2rem] [transition:transform_0.5s_var(--ease-glide)]', tilt]}
+            data-tilt
+            data-cursor="Open"
+            href={p.deploy}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img class="absolute inset-0 rounded-[inherit]" src={p.image} alt="" loading="lazy" onerror="this.remove()" />
+            <div class="lg-glass lg-caption absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-[1.4rem] py-[0.9rem] pr-[0.9rem] pl-[1.2rem] transition-transform duration-500 ease-spring group-hover:-translate-y-1.5">
+              <div>
+                <h3 class="text-[1.1rem] font-[650]">{p.name}</h3>
+                <p class="mt-[0.15rem] text-[0.78rem] text-white/75">{p.tech.slice(0, 3).join(' · ')}</p>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+      <div class="mx-gutter h-0.5 bg-white/16">
+        <i class="block h-full origin-left bg-white [transform:scaleX(0)]" data-m-progress></i>
+      </div>
+    </div>
+  </section>
+
+  <!-- About: each word brightens as you read down -->
+  <section id="d-about" class={block}>
+    <p class="mb-6 text-[0.8rem] font-semibold tracking-[0.14em] text-white/60 uppercase">About</p>
+    <p class="max-w-[62rem] text-[length:clamp(1.6rem,3.7vw,3.3rem)] leading-[1.18] font-semibold tracking-[-0.03em]" data-m-scrolltext>
+      {ABOUT_TEXT.intro}
+    </p>
+  </section>
+
+  <section id="d-experience" class={block}>
+    <div class={heading}><h2 class={h2} data-reveal>Experience</h2><span class="lg-ph">placeholder</span></div>
+    <div class="relative pl-8" data-m-timeline>
+      <i class="absolute top-2 bottom-2 left-0 w-0.5 bg-white/14">
+        <i class="block size-full origin-top bg-linear-to-b from-white to-[#ff7ab8] [transform:scaleY(0)]" data-m-line></i>
+      </i>
+      {EXPERIENCE.map((e, i) => (
+        <div
+          class="grid grid-cols-[11rem_1fr_auto] items-baseline gap-6 border-b border-white/14 py-[1.6rem] max-[860px]:grid-cols-1 max-[860px]:gap-[0.3rem]"
+          data-rise
+          style={`--i:${i}`}
+        >
+          <span class={when}>{e.when}</span>
+          <div>
+            <h3 class="text-[1.5rem] font-semibold tracking-[-0.02em]">{e.role}</h3>
+            <p class="mt-1 text-white/70">{e.note}</p>
+          </div>
+          <span class="text-white/66">{e.org}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="d-writing" class={block}>
+    <div class={heading}><h2 class={h2} data-reveal>Blog</h2><span class="lg-ph">placeholder</span></div>
+    <div>
+      {POSTS.map((p, i) => (
+        <a
+          class="group grid grid-cols-[9rem_1fr_auto] items-center gap-6 rounded-[1.25rem] border-b border-white/14 px-4 py-7 hover:bg-white/7 max-[860px]:grid-cols-1 max-[860px]:gap-[0.3rem]"
+          data-rise
+          data-cursor="Read"
+          style={`--i:${i}`}
+          href="#d-writing"
+        >
+          <span class={when}>{p.when}</span>
+          <h3 class="text-[length:clamp(1.3rem,2.6vw,2.2rem)] font-semibold tracking-[-0.025em] transition-transform duration-500 ease-glide group-hover:translate-x-3">
+            {p.title}
+          </h3>
+          <span class="-translate-x-4 text-[1.5rem] opacity-0 transition-[opacity,translate] duration-500 ease-glide group-hover:translate-x-0 group-hover:opacity-100 max-[860px]:hidden">
+            →
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Contact: marquee speed and skew follow scroll velocity -->
+  <section id="d-contact" class="pt-32 text-center">
+    <div class="overflow-hidden whitespace-nowrap" aria-hidden="true">
+      <div class="inline-flex text-[length:clamp(3.5rem,13vw,13rem)] leading-[1.05] font-bold tracking-[-0.05em] will-change-transform" data-m-marquee>
+        {[0, 1, 2, 3].map((i) => (
+          <span class:list={[i % 2 === 1 && 'text-transparent [-webkit-text-stroke:1.5px_rgb(255_255_255/0.85)]']}>
+            Let's build something&nbsp;—&nbsp;
+          </span>
+        ))}
+      </div>
+    </div>
+    <div class="px-5 pt-16" data-rise>
+      <a
+        class="lg-glass inline-block rounded-full px-8 py-[1.1rem] text-[length:clamp(1rem,2.2vw,1.5rem)] font-semibold"
+        data-magnetic
+        href={`mailto:${SITE_CONFIG.email}`}
+      >
+        {SITE_CONFIG.email}
+      </a>
+      <div class="mt-6 flex flex-wrap justify-center gap-2">
+        {SOCIAL_LINKS.filter((s) => s.icon !== 'mail').map((s) => (
+          <a class="rounded-full bg-white/10 px-[0.95rem] py-2 text-[0.85rem] hover:bg-white/22" href={s.url} target="_blank" rel="noopener noreferrer">
+            {s.name}
+          </a>
+        ))}
+      </div>
+    </div>
+    <p class="pt-12 pb-28 text-center text-[0.8rem] text-white/50">© {new Date().getFullYear()} {SITE_CONFIG.name}</p>
+  </section>
+</div>

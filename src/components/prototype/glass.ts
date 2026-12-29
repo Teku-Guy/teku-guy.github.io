@@ -1,0 +1,165 @@
+// @ts-nocheck
+// PROTOTYPE — THROWAWAY. Real refraction for every .lg-glass surface.
+//
+// Liquid Glass is not frosted glass: it is nearly clear and *bends* what is
+// behind it around the rim, like a lens. CSS blur cannot do that, so each glass
+// element gets its own SVG filter used as its backdrop-filter:
+//
+//   1. A displacement map is drawn on a canvas for the element's exact size
+//      and corner radius. Red/green encode how far each pixel should sample
+//      toward the centre; it is neutral in the middle and ramps up through a
+//      "bezel" band at the rim, following the rounded-rectangle outline.
+//   2. feDisplacementMap applies it to the backdrop three times at slightly
+//      different strengths, one per colour channel, and the channels are
+//      recombined. That split is the faint colour fringe on the rim.
+//
+// backdrop-filter: url(...) only works in Chromium. Elsewhere this module does
+// nothing and the surfaces keep their CSS-only fallback (blur + highlights).
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const cache = new Map();
+let uid = 0;
+
+export function supportsRefraction() {
+  return /Chrom(e|ium)\//.test(navigator.userAgent) && CSS.supports('backdrop-filter', 'url(#a)');
+}
+
+// Displacement map for a w×h rounded rectangle with corner radius r.
+function buildMap(w, h, r, bezel) {
+  const key = `${w}x${h}x${Math.round(r)}x${Math.round(bezel)}`;
+  if (cache.has(key)) return cache.get(key);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  const img = ctx.createImageData(w, h);
+  const data = img.data;
+  const cx = w / 2, cy = h / 2;
+  const hx = w / 2 - r, hy = h / 2 - r;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const px = x + 0.5 - cx, py = y + 0.5 - cy;
+      const ax = Math.abs(px) - hx, ay = Math.abs(py) - hy;
+      // Signed distance to the outline, and the outward normal at this pixel
+      let dist, nx, ny;
+      if (ax > 0 && ay > 0) {
+        const l = Math.hypot(ax, ay) || 1;
+        dist = l - r;
+        nx = (ax / l) * Math.sign(px);
+        ny = (ay / l) * Math.sign(py);
+      } else if (ax > ay) {
+        dist = ax - r; nx = Math.sign(px); ny = 0;
+      } else {
+        dist = ay - r; nx = 0; ny = Math.sign(py);
+      }
+      const depth = -dist;                                   // px inside the edge
+      const t = depth <= 0 ? 1 : Math.max(0, 1 - depth / bezel);
+      const m = t * t * (0.35 + 0.65 * t);                    // steep near the rim, flat inside
+      const i = (y * w + x) * 4;
+      data[i] = 128 - nx * m * 127;                           // sample toward the centre
+      data[i + 1] = 128 - ny * m * 127;
+      data[i + 2] = 128;
+      data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const url = canvas.toDataURL();
+  if (cache.size > 120) cache.clear();
+  cache.set(key, url);
+  return url;
+}
+
+function el(name, attrs) {
+  const node = document.createElementNS(SVG_NS, name);
+  for (const k in attrs) node.setAttribute(k, attrs[k]);
+  return node;
+}
+
+const CHANNEL = {
+  r: '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0',
+  g: '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0',
+  b: '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0',
+};
+
+function createFilter(defs) {
+  const id = `lg-refract-${uid++}`;
+  const filter = el('filter', { id, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB', x: 0, y: 0 });
+  const image = el('feImage', { x: 0, y: 0, preserveAspectRatio: 'none', result: 'map' });
+  filter.appendChild(image);
+  const maps = {};
+  for (const c of ['r', 'g', 'b']) {
+    maps[c] = el('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', xChannelSelector: 'R', yChannelSelector: 'G', result: `d${c}` });
+    filter.appendChild(maps[c]);
+    filter.appendChild(el('feColorMatrix', { in: `d${c}`, type: 'matrix', values: CHANNEL[c], result: c }));
+  }
+  filter.appendChild(el('feBlend', { in: 'r', in2: 'g', mode: 'screen', result: 'rg' }));
+  filter.appendChild(el('feBlend', { in: 'rg', in2: 'b', mode: 'screen' }));
+  defs.appendChild(filter);
+  return { id, filter, image, maps };
+}
+
+export function mountGlass(scope = document) {
+  // ?refract=off forces the CSS-only fallback, to preview what Safari gets
+  if (new URLSearchParams(location.search).get('refract') === 'off') return false;
+  if (!supportsRefraction()) return false;
+
+  const svg = el('svg', { width: 0, height: 0, 'aria-hidden': 'true' });
+  svg.style.cssText = 'position:absolute;width:0;height:0;pointer-events:none';
+  const defs = el('defs', {});
+  svg.appendChild(defs);
+  document.body.appendChild(svg);
+
+  const state = new WeakMap();
+  const pending = new Set();
+  let queued = false;
+
+  function build(node) {
+    const w = Math.round(node.offsetWidth), h = Math.round(node.offsetHeight);
+    if (w < 8 || h < 8) return;
+    const st = state.get(node) || {};
+    if (st.w === w && st.h === h) return;
+
+    const cs = getComputedStyle(node);
+    const r = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, w / 2, h / 2);
+    // The bezel is the band at the rim that bends light. It never exceeds the
+    // corner radius, so the map has no seam where straight edges meet corners.
+    const bezel = Math.max(4, Math.min(r || 8, 26, Math.min(w, h) / 2));
+    const depth = Number(node.dataset.glassDepth) || 1;
+    const scale = bezel * 2.3 * depth;
+
+    const f = st.f || createFilter(defs);
+    f.filter.setAttribute('width', w);
+    f.filter.setAttribute('height', h);
+    f.image.setAttribute('width', w);
+    f.image.setAttribute('height', h);
+    f.image.setAttribute('href', buildMap(w, h, r, bezel));
+    f.maps.r.setAttribute('scale', scale);
+    f.maps.g.setAttribute('scale', scale * 0.93);
+    f.maps.b.setAttribute('scale', scale * 0.86);
+
+    if (!st.f) {
+      node.style.backdropFilter = `url(#${f.id}) blur(var(--lg-blur)) saturate(165%) brightness(1.07)`;
+      node.classList.add('is-refract');
+    }
+    state.set(node, { w, h, f });
+  }
+
+  function flush() {
+    queued = false;
+    pending.forEach(build);
+    pending.clear();
+  }
+  const ro = new ResizeObserver((entries) => {
+    entries.forEach((e) => pending.add(e.target));
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(flush);
+    }
+  });
+
+  scope.querySelectorAll('.lg-glass').forEach((node) => ro.observe(node));
+  document.documentElement.dataset.protoRefract = '';
+  return true;
+}

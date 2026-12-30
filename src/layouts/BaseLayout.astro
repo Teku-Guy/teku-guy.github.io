@@ -55,7 +55,7 @@ const {
       "url": `https://${SITE_CONFIG.domain}`,
       "jobTitle": SITE_CONFIG.jobTitle,
       "description": SITE_CONFIG.description,
-      "sameAs": SOCIAL_LINKS.filter((link) => link.icon !== 'mail').map((link) => link.url)
+      "sameAs": SOCIAL_LINKS.map((link) => link.url)
     })} />
 
     <title>{title}</title>
@@ -68,6 +68,11 @@ const {
         [data-m-work] { height: auto !important; padding-block: 4rem; }
         [data-m-work] > div { position: static !important; height: auto !important; overflow: visible !important; }
         [data-m-track] { width: auto !important; overflow-x: auto; }
+        /* Nothing can raise a project card's caption or open the list of all projects: show each card's details and links as they are */
+        .pj-cap-more { grid-template-rows: 1fr !important; visibility: visible !important; }
+        .pj-cap-more > * { overflow-y: auto !important; }
+        .pj-card .pj-cap { background: rgb(14 12 24 / 0.74) !important; }
+        .pj-cap-blurb, .pj-plus, [data-pj-open] { display: none !important; }
       </style>
     </noscript>
   </head>
@@ -79,8 +84,8 @@ const {
       Skip to content
     </a>
 
-    <!-- Page root: opts in to the motion layer and the clearer "crisp" glass -->
-    <div class="lg-root lg-motion lg-crisp" data-motion>
+    <!-- Page root: opts in to the motion layer -->
+    <div class="lg-root lg-motion" data-motion>
       <!-- Backdrop orbs (positioned every frame by scripts/motion.ts) -->
       <div class="m-bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <!-- Glass pointer: hidden until scripts/pointer.ts turns it on for a mouse or trackpad -->

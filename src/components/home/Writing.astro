@@ -3,7 +3,7 @@
 // With nothing published the section is left out (and SiteNav drops its link).
 import { getPosts } from '@/lib/blog';
 import PostList from '@/components/site/PostList.astro';
-import { block, h2, heading } from '@/components/site/classes';
+import { block, h2, heading, textLink } from '@/components/site/classes';
 
 const posts = await getPosts();
 ---
@@ -12,8 +12,7 @@ const posts = await getPosts();
   <section id="writing" class={block}>
     <div class={heading}>
       <h2 class={h2} data-reveal>Blog</h2>
-      {/* 44px tall for tapping; the negative margin keeps it from moving the text */}
-      <a class="-my-[11px] inline-flex min-h-[44px] items-center text-[0.95rem] text-white/70 hover:text-white" href="/blog">All posts →</a>
+      <a class:list={[textLink, 'text-[0.95rem]']} href="/blog">All posts →</a>
     </div>
     <PostList posts={posts.slice(0, 3)} />
   </section>

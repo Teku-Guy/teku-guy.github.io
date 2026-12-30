@@ -4,58 +4,49 @@ export const SITE_CONFIG = {
   name: 'Gustavo Muratalla',
   title: 'Gustavo Muratalla · Hardware to Embedded Software',
   description:
-    'Manufacturing professional at RTX studying Computer Science, headed for embedded and real-time software in aerospace and defense.',
+    'Software Engineer (CS Student) | Full-Stack & Embedded Systems Development | C/C++, Java, Python & TypeScript',
   jobTitle: 'Manufacturing Technician & Computer Science Student',
   tagline:
     'Manufacturing professional at RTX, studying Computer Science. Headed for embedded and real-time software in aerospace and defense.',
-  proof: ['C / C++', 'J-STD certified'],
+  proof: ['Developer', 'Tinkerer', 'Musician'],
   location: 'Santa Barbara, CA',
   email: 'gusmuratalla@gmail.com',
   domain: 'muratalla.me',
 } as const;
 
+// Profiles elsewhere. The email address is SITE_CONFIG.email.
 export const SOCIAL_LINKS: SocialLink[] = [
   {
     name: 'GitHub',
     url: 'https://github.com/teku-guy',
-    icon: 'github',
     ariaLabel: 'Visit GitHub profile',
   },
   {
     name: 'LinkedIn',
     url: 'https://www.linkedin.com/in/gustavo-muratalla/',
-    icon: 'linkedin',
     ariaLabel: 'Visit LinkedIn profile',
   },
   {
     name: 'Twitter',
     url: 'https://twitter.com/teku_guy',
-    icon: 'twitter',
     ariaLabel: 'Visit Twitter profile',
   },
   {
     name: 'Stack Overflow',
     url: 'https://stackoverflow.com/users/5813202/gustavo-muratalla',
-    icon: 'stack-overflow',
     ariaLabel: 'Visit Stack Overflow profile',
-  },
-  {
-    name: 'Email',
-    url: `mailto:${SITE_CONFIG.email}`,
-    icon: 'mail',
-    ariaLabel: 'Send email',
   },
 ];
 
-// Sections of the home page, in order. `id` is the anchor.
+// Sections of the home page, in order. `href` is the section's anchor.
 export const NAV_ITEMS: NavItem[] = [
   { label: 'About', href: '#about' },
   { label: 'Experience', href: '#experience' },
-  { label: 'Work', href: '#work' },
+  { label: 'Projects', href: '#projects' },
   { label: 'Blog', href: '#writing' },
 ];
 
-// Honest proficiency levels: do not inflate.
+// Skills by group. Keep the list honest: do not inflate.
 export const SKILLS: SkillCategory[] = [
   {
     title: 'Languages',

@@ -1,0 +1,37 @@
+---
+// A tile in the list of all projects. The project's picture (or its drawn
+// cover) is the whole tile; the text sits on a strip of glass laid over it,
+// which frosts and bends the picture behind the words and catches the light as
+// the pointer moves. Pressing the tile opens the project's details.
+import type { Project } from '@/data/projects';
+import { monthYear } from '@/data/projects';
+import ProjectArt from './ProjectArt.astro';
+
+interface Props {
+  project: Project;
+  /** Position in the whole list, for the staggered entrance. */
+  index: number;
+}
+const { project: p, index } = Astro.props;
+---
+
+<button
+  class="pj-tile"
+  type="button"
+  aria-haspopup="dialog"
+  style={`--i:${index}`}
+  data-kind={p.kind}
+  data-pj-project={p.id}
+  data-cursor="View more"
+  data-cursor-icon="plus"
+>
+  <ProjectArt project={p} class="pj-tile-art" widths={[320, 640]} sizes="(min-width: 38rem) 18rem, 46vw" />
+  <span class="lg-glass pj-tile-cap">
+    <span class="flex items-center justify-between gap-3 text-[0.72rem] text-white/80 tabular-nums">
+      <span>{monthYear(p.date)} · {p.lang}</span>
+      {p.live && <span class="pj-live">Live</span>}
+    </span>
+    <span class="mt-1 block text-[1.05rem] leading-tight font-[650]">{p.name}</span>
+    {p.blurb && <span class="pj-tile-blurb mt-0.5 line-clamp-1 text-[0.8rem] leading-[1.35] text-white/80">{p.blurb}</span>}
+  </span>
+</button>

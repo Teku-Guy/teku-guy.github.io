@@ -1,0 +1,58 @@
+---
+// Every project, newest first: a sheet of glass that rises over the whole
+// screen from the last card of the home page reel. Inside it the projects are
+// tiles along a timeline, one group per year, with filters by kind. Pressing a
+// tile opens that project's details in a glass card over the list.
+// scripts/projects.ts opens and closes both (each is a step in the browser's
+// history, so Back works); styles/projects.css draws them.
+import { all, byYear, kinds } from '@/data/projects';
+import ProjectTile from './ProjectTile.astro';
+import ProjectDetail from './ProjectDetail.astro';
+
+const counts = Object.fromEntries(kinds.map((k) => [k, all.filter((p) => p.kind === k).length]));
+const index = new Map(all.map((p, i) => [p.id, i]));
+const glassButton = 'lg-glass lg-smoke inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-5 text-[0.95rem] font-semibold';
+---
+
+<div class="pj-sheet" role="dialog" aria-modal="true" aria-label="All projects" inert data-pj-sheet>
+  <div class="pj-sheet-glow" aria-hidden="true"></div>
+
+  <div class="pj-sheet-scroll" data-pj-scroll>
+    <div class="pj-sheet-bar">
+      <button class={glassButton} type="button" data-pj-back>← Back</button>
+      <div class="lg-glass lg-smoke pj-filters" role="group" aria-label="Filter projects">
+        <button class="pj-filter" type="button" data-pj-filter="All" aria-pressed="true">All {all.length}</button>
+        {kinds.map((k) => (
+          <button class="pj-filter" type="button" data-pj-filter={k} aria-pressed="false">{k} {counts[k]}</button>
+        ))}
+      </div>
+    </div>
+    <div class="mx-auto max-w-[90rem] px-gutter pt-6 pb-28">
+      <h2 class="text-[length:clamp(2.4rem,7vw,5.5rem)] leading-[0.95] font-bold tracking-[-0.045em]">All projects</h2>
+      <p class="mt-3 text-[0.95rem] text-white/70">Newest first. <span data-pj-shown>{all.length}</span> shown. Press a project for the details.</p>
+      {byYear.map(({ year, items }) => (
+        <section class="pj-year" data-pj-year>
+          <h3 class="pj-year-label">
+            {year}
+            <span class="pj-year-count"><span data-pj-count>{items.length}</span> shown</span>
+          </h3>
+          <div class="pj-grid">
+            {items.map((p) => <ProjectTile project={p} index={index.get(p.id) ?? 0} />)}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <div class="pj-detail" inert data-pj-layer>
+    <div class="pj-detail-scrim" data-pj-close></div>
+    <div class="lg-glass pj-detail-card" role="dialog" aria-modal="true" data-pj-detail-card>
+      <div class="flex items-center justify-between gap-3 px-5 pt-5">
+        <button class={glassButton} type="button" data-pj-close>← All projects</button>
+      </div>
+      <div class="pj-detail-scroll" data-pj-detail-scroll>
+        {all.map((p) => <ProjectDetail project={p} />)}
+      </div>
+    </div>
+  </div>
+</div>

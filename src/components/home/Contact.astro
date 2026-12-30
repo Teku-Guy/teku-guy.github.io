@@ -1,7 +1,7 @@
 ---
 // Contact: the marquee's speed and skew follow scroll velocity.
 import { SITE_CONFIG, SOCIAL_LINKS } from '@/lib/constants';
-import { pill } from '@/components/site/classes';
+import { pill, small } from '@/components/site/classes';
 
 // Outlined copies use a static font: the system font (SF Pro) builds letters
 // such as "e" from overlapping shapes, and a text stroke draws those overlaps
@@ -11,9 +11,16 @@ const outline =
   "font-['Helvetica_Neue',Helvetica,Arial,sans-serif] tracking-[-0.02em] text-transparent [-webkit-text-stroke:1.5px_rgb(255_255_255/0.85)]";
 ---
 
-<section id="contact" class="pt-32 text-center max-[860px]:pt-20">
-  <div class="overflow-hidden whitespace-nowrap" aria-hidden="true">
-    <div class="inline-flex text-[length:clamp(3.5rem,13vw,13rem)] leading-[1.05] font-bold tracking-[-0.05em] will-change-transform" data-m-marquee>
+<section id="contact" class="pt-32 text-center max-desk:pt-20">
+  <!-- The line is tighter than the letters are tall, and this strip clips what
+       falls outside it, so the tail of the "g" was cut off. The padding gives
+       descenders room and the equal negative margin keeps the layout where it
+       was. The type size is set here so that both are measured in its em. -->
+  <div
+    class="-mb-[0.15em] overflow-hidden pb-[0.15em] text-[length:clamp(3.5rem,13vw,13rem)] leading-[1.05] font-bold tracking-[-0.05em] whitespace-nowrap"
+    aria-hidden="true"
+  >
+    <div class="inline-flex will-change-transform" data-m-marquee>
       {[0, 1, 2, 3].map((i) => (
         <span class:list={[i % 2 === 1 && outline]}>
           Let's build something&nbsp;—&nbsp;
@@ -31,10 +38,10 @@ const outline =
       {SITE_CONFIG.email}
     </a>
     <div class="mt-6 flex flex-wrap justify-center gap-2">
-      {SOCIAL_LINKS.filter((s) => s.icon !== 'mail').map((s) => (
+      {SOCIAL_LINKS.map((s) => (
         <a class={pill} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.ariaLabel}>{s.name}</a>
       ))}
     </div>
-    <p class="mt-6 text-[0.9rem] text-white/70">{SITE_CONFIG.location} · English · Español</p>
+    <p class:list={['mt-6', small]}>{SITE_CONFIG.location} · English · Español</p>
   </div>
 </section>

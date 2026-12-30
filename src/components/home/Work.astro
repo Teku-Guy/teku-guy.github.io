@@ -1,66 +1,70 @@
 ---
-// Work: with a mouse or trackpad, vertical scroll drives a pinned horizontal
-// reel of project cards. The section's height is the scroll distance: 28vh per
-// card keeps this secondary section to about a third of the page.
-// On a touch screen (touch:) and with reduced motion (still:) it is a normal row
-// that scrolls sideways by hand and snaps to each card; scripts/motion.ts keeps
-// the counter and the progress line in step either way.
-// Below 768px a card shows its whole screenshot with the caption underneath,
-// not over it: the screenshots are wide and a tall card cropped half of each.
-// A project without a screenshot shows its name as the card's artwork.
-// Card images are remote; Astro fetches and optimizes them at build time
-// (their host must be listed under image.domains in astro.config.mjs).
-// Their pixel sizes are written in portfolio.json (imageSize) so that rendering
-// the page never waits on, or fails with, a request to the image host.
-import { Image } from 'astro:assets';
-import portfolio from '@/data/portfolio.json';
+// The Projects section. A reel of the most recent projects (flagged `reel` in
+// data/projects.ts) that ends in a card opening the sheet of all of them.
+// With a mouse or trackpad the reel is pinned and driven by vertical scroll
+// (scripts/motion.ts: `data-m-work`, `data-m-track`, `data-m-count`,
+// `data-m-progress`); the section's height is the scroll distance, 28vh per
+// card (--n). On a touch screen and with reduced motion it is a row that
+// scrolls sideways by hand (the `byhand:` variant, styles/liquid-glass.css).
+//
+// A card is not a link: pressing it raises its caption to show what the project
+// is, with its links (components/projects/ProjectCard.astro).
 import { h2 } from '@/components/site/classes';
+import { all, recent } from '@/data/projects';
+import ProjectCard from '@/components/projects/ProjectCard.astro';
+import ProjectSheet from '@/components/projects/ProjectSheet.astro';
 
-const total = String(portfolio.length).padStart(2, '0');
+const cards = recent.length + 1; // the recent projects, plus the card that opens the sheet
+const total = String(cards).padStart(2, '0');
+/** A taste of what the sheet holds, shown on the card that opens it. */
+const peek = all.filter((p) => !p.reel).slice(0, 6);
 ---
 
 <section
-  id="work"
-  class="relative h-[calc(100vh+var(--n)*28vh)] still:h-auto still:py-16 touch:h-auto touch:pt-20 touch:pb-12 min-[861px]:touch:pt-36 min-[861px]:touch:pb-24"
-  style={`--n:${portfolio.length}`}
+  id="projects"
+  class="relative h-[calc(100vh+var(--n)*28vh)] byhand:h-auto still:py-16 touch:pt-20 touch:pb-12 min-[861px]:touch:pt-36 min-[861px]:touch:pb-24"
+  style={`--n:${cards}`}
   data-m-work
+  data-pj-reel
 >
-  <div class="sticky top-0 flex h-screen flex-col justify-center gap-7 overflow-hidden still:static still:h-auto still:overflow-visible touch:static touch:h-auto touch:overflow-visible">
+  <div class="sticky top-0 flex h-screen flex-col justify-center gap-7 overflow-hidden byhand:static byhand:h-auto byhand:overflow-visible">
     <div class="flex items-end justify-between gap-4 px-gutter pt-12 touch:pt-0">
       <div class="min-w-0">
-        <h2 class={h2} data-reveal>Earlier work</h2>
-        <p class="mt-3 text-[0.95rem] text-white/70">Web projects from 2021.</p>
+        <h2 class={h2} data-reveal>Projects</h2>
+        <p class="mt-3 text-[0.95rem] text-white/70">The {recent.length} most recent. Press a card for the details.</p>
       </div>
       <span class="shrink-0 text-[0.95rem] whitespace-nowrap text-white/70 tabular-nums" aria-hidden="true">
         <b class="text-[1.6rem] font-[650] text-white" data-m-count>01</b> / {total}
       </span>
     </div>
-    <div class="flex w-max gap-6 px-gutter will-change-transform perspective-[1200px] max-md:gap-4 still:w-auto still:snap-x still:snap-mandatory still:overflow-x-auto touch:w-auto touch:snap-x touch:snap-mandatory touch:overflow-x-auto" data-m-track>
-      {portfolio.map((p) => (
-        <a
-          class="lg-thumb group relative h-[min(54vh,30rem)] w-[min(76vw,36rem)] flex-none rounded-[2rem] [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] [transition:transform_0.5s_var(--ease-glide)] max-md:flex max-md:h-auto max-md:w-[80vw] max-md:flex-col max-md:rounded-[1.5rem] still:snap-center touch:snap-center"
-          data-tilt
-          data-cursor="Code"
-          href={p.github}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {p.image && p.imageSize ? (
-            <Image class="absolute inset-0 rounded-[inherit] max-md:static max-md:aspect-5/3 max-md:h-auto max-md:rounded-none" src={p.image} alt="" width={p.imageSize[0]} height={p.imageSize[1]} widths={[640, 1152]} sizes="(min-width: 48rem) 36rem, 80vw" />
-          ) : (
-            <span class="absolute inset-x-6 top-6 text-[length:clamp(2.4rem,7vw,5rem)] leading-[0.95] font-bold tracking-[-0.04em] text-white/22 max-md:static max-md:block max-md:aspect-5/3 max-md:px-5 max-md:pt-5" aria-hidden="true">{p.name}</span>
-          )}
-          <div class="lg-glass lg-caption absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-[1.4rem] py-[0.9rem] pr-[0.9rem] pl-[1.2rem] transition-transform duration-500 ease-spring group-hover:-translate-y-1.5 max-md:relative max-md:inset-auto max-md:m-2.5 max-md:rounded-[0.9rem]">
-            <div>
-              <h3 class="text-[1.1rem] font-[650]">{p.name}</h3>
-              <p class="mt-[0.15rem] text-[0.8rem] text-white/75">{p.tech.slice(0, 3).join(' · ')}</p>
-            </div>
-          </div>
-        </a>
-      ))}
+    <div class="flex w-max gap-6 px-gutter will-change-transform perspective-[1200px] max-md:gap-4 byhand:w-auto byhand:snap-x byhand:snap-mandatory byhand:overflow-x-auto" data-m-track>
+      {recent.map((p) => <ProjectCard project={p} />)}
+      <button
+        class="lg-glass group relative flex h-[min(54vh,30rem)] w-[min(76vw,36rem)] flex-none cursor-pointer flex-col justify-between rounded-[2rem] p-7 text-left max-md:h-auto max-md:min-h-[17rem] max-md:w-[80vw] max-md:rounded-[1.5rem] max-md:p-5 byhand:snap-center"
+        type="button"
+        aria-haspopup="dialog"
+        data-cursor="View all"
+        data-cursor-icon="plus"
+        data-pj-open
+      >
+        <span class="grid grid-cols-3 gap-2" aria-hidden="true">
+          {peek.map((p) => (
+            <span class="truncate rounded-[0.9rem] bg-white/10 px-3 py-4 text-[0.8rem] font-semibold text-white/75 max-md:py-3">{p.name}</span>
+          ))}
+        </span>
+        <span class="flex items-end justify-between gap-4">
+          <span>
+            <span class="block text-[length:clamp(1.8rem,4vw,3rem)] leading-none font-bold tracking-[-0.04em]">+{all.length - recent.length} more</span>
+            <span class="mt-2 block text-[0.95rem] text-white/80">View all projects</span>
+          </span>
+          <span class="grid size-12 place-items-center rounded-full bg-white text-[1.4rem] text-ink transition-transform duration-500 ease-spring group-hover:-translate-y-1.5" aria-hidden="true">↑</span>
+        </span>
+      </button>
     </div>
     <div class="mx-gutter h-0.5 bg-white/16" aria-hidden="true">
       <i class="block h-full origin-left bg-white [transform:scaleX(0)]" data-m-progress></i>
     </div>
   </div>
 </section>
+
+<ProjectSheet />

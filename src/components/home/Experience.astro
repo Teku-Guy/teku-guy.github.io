@@ -2,10 +2,11 @@
 // Experience: a timeline whose line draws itself with scroll, then education.
 // Both lists are inset by the same 2rem so their dates and titles share columns.
 import { EXPERIENCE, EDUCATION } from '@/data/experience';
-import { block, h2, heading, kicker, when } from '@/components/site/classes';
+import { block, h2, heading, kicker, when, small, note, row } from '@/components/site/classes';
 
-const row =
-  'grid grid-cols-[11rem_1fr_auto] items-baseline gap-6 border-b border-white/14 py-[1.6rem] max-[860px]:grid-cols-1 max-[860px]:gap-[0.3rem]';
+// Where it was: the organisation or school, with the place or a detail under it
+const side = 'text-right text-white/80 max-desk:text-left';
+const sideNote = ['block', small];
 ---
 
 <section id="experience" class={block}>
@@ -19,11 +20,11 @@ const row =
         <span class={when}>{e.when}</span>
         <div>
           <h3 class="text-[1.5rem] font-semibold tracking-[-0.02em]">{e.role}</h3>
-          <p class="mt-1 max-w-[44rem] text-white/70">{e.note}</p>
+          <p class={note}>{e.note}</p>
         </div>
-        <span class="text-right text-white/80 max-[860px]:text-left">
+        <span class={side}>
           {e.org}
-          {e.place && <span class="block text-[0.9rem] text-white/70">{e.place}</span>}
+          {e.place && <span class:list={sideNote}>{e.place}</span>}
         </span>
       </div>
     ))}
@@ -35,9 +36,9 @@ const row =
       <div class={row} data-rise style={`--i:${i}`}>
         <span class={when}>{s.when}</span>
         <h4 class="text-[1.25rem] font-semibold tracking-[-0.02em]">{s.credential}</h4>
-        <span class="text-right text-white/80 max-[860px]:text-left">
+        <span class={side}>
           {s.school}
-          {s.detail && <span class="block text-[0.9rem] text-white/70">{s.detail}</span>}
+          {s.detail && <span class:list={sideNote}>{s.detail}</span>}
         </span>
       </div>
     ))}

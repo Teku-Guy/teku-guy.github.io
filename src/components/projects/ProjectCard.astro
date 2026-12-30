@@ -1,0 +1,55 @@
+---
+// A card in the home page reel. It is not a link: pressing the picture or the
+// glass caption raises the caption over the picture to show what the project
+// is, what it is for, what it is built with, and its links. Pressing again
+// lowers it (scripts/projects.ts; the states are in styles/projects.css).
+import type { Project } from '@/data/projects';
+import { monthYear } from '@/data/projects';
+import ProjectArt from './ProjectArt.astro';
+import ProjectLinks from './ProjectLinks.astro';
+
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+const more = `pj-more-${p.id}`;
+---
+
+<article
+  class="lg-thumb pj-card group relative h-[min(54vh,30rem)] w-[min(76vw,36rem)] flex-none rounded-[2rem] [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] [transition:transform_0.5s_var(--ease-glide)] max-md:flex max-md:h-auto max-md:w-[80vw] max-md:flex-col max-md:rounded-[1.5rem] byhand:snap-center"
+  data-tilt
+  data-pj-card
+>
+  <div class="absolute inset-0 cursor-pointer max-md:static max-md:aspect-5/3" data-cursor="View more" data-cursor-icon="plus" data-pj-toggle>
+    <ProjectArt project={p} class="size-full" sizes="(min-width: 48rem) 36rem, 80vw" />
+  </div>
+  <div class="lg-glass lg-caption pj-cap absolute inset-x-3 bottom-3 rounded-[1.4rem] group-hover:-translate-y-1.5 max-md:relative max-md:inset-auto max-md:m-2.5 max-md:rounded-[0.9rem]">
+    <div class="pj-cap-head" data-cursor="View more" data-cursor-icon="plus" data-pj-toggle>
+      <div class="min-w-0">
+        <div class="flex items-baseline justify-between gap-3">
+          <h3 class="text-[1.1rem] font-[650]">
+            <button class="cursor-pointer text-left outline-none" type="button" aria-expanded="false" aria-controls={more}>{p.name}</button>
+          </h3>
+          <span class="shrink-0 text-[0.8rem] text-white/75 tabular-nums">{p.lang} · {monthYear(p.date)}</span>
+        </div>
+        <div class="pj-fold pj-cap-blurb">
+          <p class="pt-[0.25rem] text-[0.85rem] leading-[1.35] text-white/80">{p.blurb}</p>
+        </div>
+      </div>
+      <span class="pj-plus" aria-hidden="true"></span>
+    </div>
+    <div class="pj-fold pj-cap-more" id={more}>
+      <div>
+        <div class="px-[1.2rem] pb-[1.1rem]">
+          {p.status && <p class="pj-status mb-2">{p.status}</p>}
+          <p class="text-[0.92rem] leading-[1.45] text-white/92">{p.what}</p>
+          {p.solves && <p class="mt-2 text-[0.92rem] leading-[1.45] text-white/75">{p.solves}</p>}
+          <ul class="pj-stack mt-3" aria-label="Built with">
+            {p.stack.map((s) => <li>{s}</li>)}
+          </ul>
+          <ProjectLinks project={p} class="mt-4" />
+        </div>
+      </div>
+    </div>
+  </div>
+</article>

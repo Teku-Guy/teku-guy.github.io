@@ -17,22 +17,35 @@
 // nothing and the surfaces keep their CSS-only fallback (blur + highlights).
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+// Finished maps by size, least recently used first. The pointer asks for a new
+// size on every frame of a morph and comes back to the same sizes often. A lap
+// of the pointer over a few targets touches about 160 sizes, so the cache has
+// to hold more than that to be of use; 256 maps are about 2 MB at most.
 const cache = new Map();
+const CACHE_MAX = 256;
 let uid = 0;
 
-export function supportsRefraction() {
+function supportsRefraction() {
   return /Chrom(e|ium)\//.test(navigator.userAgent) && CSS.supports('backdrop-filter', 'url(#a)');
 }
 
 // Displacement map for a w×h rounded rectangle with corner radius r.
 function buildMap(w, h, r, bezel) {
   const key = `${w}x${h}x${Math.round(r)}x${Math.round(bezel)}`;
-  if (cache.has(key)) return cache.get(key);
+  const hit = cache.get(key);
+  if (hit) {
+    // Move it to the end, so the sizes in use are the last to be dropped
+    cache.delete(key);
+    cache.set(key, hit);
+    return hit;
+  }
 
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
-  const ctx = canvas.getContext('2d');
+  // The pixels are written once and read straight back as a PNG. This keeps
+  // the canvas in ordinary memory, so that read does not wait on the GPU.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const img = ctx.createImageData(w, h);
   const data = img.data;
   const cx = w / 2, cy = h / 2;
@@ -66,7 +79,7 @@ function buildMap(w, h, r, bezel) {
   }
   ctx.putImageData(img, 0, 0);
   const url = canvas.toDataURL();
-  if (cache.size > 120) cache.clear();
+  if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value);
   cache.set(key, url);
   return url;
 }
@@ -120,7 +133,7 @@ export function mountGlass(scope = document) {
     if (w < 8 || h < 8) return;
     const st = state.get(node) || {};
     const d = node.dataset;
-    const want = `${d.glassBezel || ''}|${d.glassDepth || ''}|${d.glassFringe || ''}`;
+    const want = `${d.glassBezel || ''}|${d.glassFringe || ''}`;
     if (st.w === w && st.h === h && st.want === want) return;
 
     const cs = getComputedStyle(node);
@@ -131,8 +144,7 @@ export function mountGlass(scope = document) {
     // (the middle stays undistorted) rather than acting as a lens.
     const auto = Math.max(4, Math.min(r || 8, 26, Math.min(w, h) / 2));
     const bezel = Math.min(auto, Number(d.glassBezel) || auto);
-    const depth = Number(d.glassDepth) || 1;
-    const scale = bezel * 2.3 * depth;
+    const scale = bezel * 2.3;
     // data-glass-fringe="<0..1>" scales the colour fringe at the rim (1 = full).
     const fringe = d.glassFringe === undefined ? 1 : Math.max(0, Number(d.glassFringe) || 0);
 
@@ -146,10 +158,7 @@ export function mountGlass(scope = document) {
     f.maps.g.setAttribute('scale', scale * (1 - 0.07 * fringe));
     f.maps.b.setAttribute('scale', scale * (1 - 0.14 * fringe));
 
-    if (!st.f) {
-      node.style.backdropFilter = `url(#${f.id}) blur(var(--lg-blur)) saturate(var(--lg-sat, 165%)) brightness(var(--lg-bright, 1.07))`;
-      node.classList.add('is-refract');
-    }
+    if (!st.f) node.style.backdropFilter = `url(#${f.id}) blur(var(--lg-blur)) saturate(var(--lg-sat, 165%)) brightness(var(--lg-bright, 1.07))`;
     state.set(node, { w, h, f, want });
   }
 

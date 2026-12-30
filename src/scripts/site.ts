@@ -2,6 +2,7 @@
 import { mountMotion } from './motion';
 import { mountGlass } from './glass';
 import { mountPointer } from './pointer';
+import { mountProjects } from './projects';
 
 const html = document.documentElement;
 
@@ -23,13 +24,17 @@ document.addEventListener(
   { passive: true },
 );
 
-// Intro, reactive backdrop, tilt, reveals, pinned reel, nav pill
-document.querySelectorAll('[data-motion]').forEach((root) => mountMotion(root));
+const root = document.querySelector<HTMLElement>('[data-motion]');
+if (root) {
+  // Intro, reactive backdrop, tilt, reveals, pinned reel, nav pill
+  mountMotion(root);
+  // The glass pointer that replaces the system arrow (mouse or trackpad only).
+  // It goes before mountGlass so the pointer gets its refraction too.
+  mountPointer(root);
+}
 
-// The glass pointer that replaces the system arrow (mouse or trackpad only).
-// It goes before mountGlass so the pointer gets its refraction too.
-const pointerRoot = document.querySelector<HTMLElement>('[data-motion]');
-if (pointerRoot) mountPointer(pointerRoot);
+// The Projects section: reel cards that open, the sheet of all projects, a project's details
+mountProjects(document);
 
 // Real edge refraction for glass surfaces (Chromium only; frosted fallback elsewhere)
 mountGlass(document);

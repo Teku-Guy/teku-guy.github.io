@@ -2,7 +2,7 @@
 // Rows of blog posts (date · title · arrow), used on the home page and /blog.
 import type { CollectionEntry } from 'astro:content';
 import { formatDate } from '@/lib/blog';
-import { when, postRow, postTitle, postArrow } from './classes';
+import { when, note, postRow, postTitle, postArrow } from './classes';
 
 interface Props {
   posts: CollectionEntry<'blog'>[];
@@ -24,7 +24,7 @@ const { posts } = Astro.props;
             {post.data.title}
             {post.data.draft && <span class="lg-ph">draft</span>}
           </h3>
-          <p class="mt-1 max-w-[44rem] text-white/70">{post.data.description}</p>
+          <p class={note}>{post.data.description}</p>
         </div>
         <span class={postArrow} aria-hidden="true">→</span>
       </a>

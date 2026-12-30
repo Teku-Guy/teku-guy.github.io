@@ -1,0 +1,22 @@
+---
+// Where a project can be seen: "Live demo" only when a running copy exists,
+// and always "View code". The first button is the solid one; the second is glass.
+import type { Project } from '@/data/projects';
+
+interface Props {
+  project: Project;
+  class?: string;
+}
+const { project: p, class: cls } = Astro.props;
+---
+
+<span class:list={['flex flex-wrap gap-2', cls]}>
+  {p.live && (
+    <a class="lg-btn lg-btn-solid" href={p.live} target="_blank" rel="noopener noreferrer">
+      Live demo <span aria-hidden="true">↗</span>
+    </a>
+  )}
+  <a class:list={['lg-btn', p.live ? 'lg-glass lg-smoke rounded-full' : 'lg-btn-solid']} href={p.url} target="_blank" rel="noopener noreferrer">
+    View code <span aria-hidden="true">↗</span>
+  </a>
+</span>

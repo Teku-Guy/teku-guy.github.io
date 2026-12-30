@@ -8,6 +8,13 @@
 
 @property --gp-r { syntax: '<length>'; inherits: true; initial-value: 0px; }
 
+/* The instrument colour of the reticle, loupe and blueprint; a 1px line in it; the snap-in easing */
+:root {
+  --gp-rgb: 140 230 255;
+  --gp-line: linear-gradient(rgb(var(--gp-rgb)), rgb(var(--gp-rgb)));
+  --gp-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 /* ---------- The pointer ----------
    It carries .lg-glass, so glass.ts bends the page at its rim (Chromium) or
    frosts it (Safari, Firefox). Each state tunes how clear it is. */
@@ -46,24 +53,24 @@ html[data-glass-pointer]:not([data-refract]) .lg-root .gp-pointer.lg-glass[data-
 
 .gp-hud {
   position: absolute; inset: -7px; border-radius: 50%; opacity: 0; pointer-events: none;
-  background: repeating-conic-gradient(rgb(140 230 255) 0 34deg, transparent 34deg 90deg);
+  background: repeating-conic-gradient(rgb(var(--gp-rgb)) 0 34deg, transparent 34deg 90deg);
   -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px));
   mask: radial-gradient(closest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px));
-  filter: drop-shadow(0 0 3px rgb(140 230 255 / 0.7));
-  transition: opacity 0.15s, inset 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  filter: drop-shadow(0 0 3px rgb(var(--gp-rgb) / 0.7));
+  transition: opacity 0.15s, inset 0.2s var(--gp-ease);
   animation: gp-turn 6s linear infinite paused;
 }
 @keyframes gp-turn { to { rotate: 360deg; } }
-.gp-pointer[data-state="lens"] .gp-hud { opacity: 1; animation-play-state: running; transition: opacity 0.25s 0.05s, inset 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.gp-pointer[data-state="lens"] .gp-hud { opacity: 1; animation-play-state: running; transition: opacity 0.25s 0.05s, inset 0.2s var(--gp-ease); }
 .gp-pointer[data-state="lens"].is-down .gp-hud { inset: -2px; }
 /* Scope ticks at the four sides, kept in the rim so the centre stays clear */
 .gp-ticks {
   position: absolute; inset: 4px; opacity: 0; pointer-events: none; transition: opacity 0.15s;
   background:
-    linear-gradient(rgb(140 230 255), rgb(140 230 255)) center top / 1px 5px no-repeat,
-    linear-gradient(rgb(140 230 255), rgb(140 230 255)) center bottom / 1px 5px no-repeat,
-    linear-gradient(rgb(140 230 255), rgb(140 230 255)) left center / 5px 1px no-repeat,
-    linear-gradient(rgb(140 230 255), rgb(140 230 255)) right center / 5px 1px no-repeat;
+    var(--gp-line) center top / 1px 5px no-repeat,
+    var(--gp-line) center bottom / 1px 5px no-repeat,
+    var(--gp-line) left center / 5px 1px no-repeat,
+    var(--gp-line) right center / 5px 1px no-repeat;
 }
 .gp-pointer[data-state="lens"] .gp-ticks { opacity: 0.9; transition: opacity 0.25s 0.05s; }
 
@@ -83,31 +90,52 @@ html[data-glass-pointer]:not([data-refract]) .lg-root .gp-pointer.lg-glass[data-
 }
 .gp-pointer.lg-glass[data-state="text"]::before, .gp-pointer.lg-glass[data-state="text"]::after { display: none; }
 
-/* Over cards and post rows: smoked glass with a label, readable on any image */
-html[data-glass-pointer] .lg-root .gp-pointer.lg-glass[data-state="label"] { --lg-blur: 6px; --lg-sat: 120%; --lg-bright: 1; background: rgb(14 12 24 / 0.68); }
+/* Over cards and post rows: a pill of clear glass that carries a label. The
+   whole pill is lens, so the page behind it bends and splits into colour at the
+   rim, like the bead. Only a light smoke tint and a shadow under the letters
+   keep the label readable over a white screenshot. */
+html[data-glass-pointer] .lg-root .gp-pointer.lg-glass[data-state="label"] { --lg-blur: 0.5px; --lg-sat: 175%; --lg-bright: 0.9; background: rgb(14 12 24 / 0.34); }
+html[data-glass-pointer] .lg-root .gp-pointer.lg-glass[data-state="label"].is-down { background: rgb(60 56 84 / 0.38); }
+/* Where nothing can bend (Safari, Firefox) it is frosted instead, and tinted a little more */
+html[data-glass-pointer]:not([data-refract]) .lg-root .gp-pointer.lg-glass[data-state="label"] { --lg-blur: 7px; background: rgb(14 12 24 / 0.5); }
 .gp-pointer span {
   font: 650 0.8rem/1 var(--font-display, system-ui); color: #fff; white-space: nowrap;
+  text-shadow: 0 0 3px rgb(0 0 0 / 0.8), 0 1px 10px rgb(0 0 0 / 0.55);
   opacity: 0; transition: opacity 0.1s;
 }
 .gp-pointer[data-state="label"] span { opacity: 1; transition: opacity 0.2s 0.06s; }
+/* A mark before the label (data-cursor-icon): a plus where pressing shows more;
+   it turns into a cross where pressing closes again */
+.gp-pointer[data-icon] span::before {
+  content: ""; display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.45rem; vertical-align: -0.1rem;
+  background:
+    linear-gradient(#fff, #fff) center / 100% 2px no-repeat,
+    linear-gradient(#fff, #fff) center / 2px 100% no-repeat;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.7));
+  transition: rotate 0.4s var(--gp-ease);
+}
+.gp-pointer[data-icon="close"] span::before { rotate: 45deg; }
+/* The plus beckons: there is more behind this */
+.gp-pointer[data-state="label"][data-icon="plus"] span::before { animation: gp-beckon 1.8s ease-in-out infinite; }
+@keyframes gp-beckon { 50% { scale: 1.3; } }
 
 /* Over the name: an inspection loupe — a big clear lens with an instrument ring */
 html[data-glass-pointer] .lg-root .gp-pointer.lg-glass[data-state="loupe"] { --lg-blur: 0px; --lg-alpha: 0; --lg-sat: 110%; --lg-bright: 1; }
-.gp-pointer.lg-glass[data-state="loupe"] { outline: 1px solid rgb(140 230 255 / 0.75); outline-offset: 4px; }
+.gp-pointer.lg-glass[data-state="loupe"] { outline: 1px solid rgb(var(--gp-rgb) / 0.75); outline-offset: 4px; }
 .gp-cross, .gp-cap { position: absolute; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
 .gp-cross {
   inset: 0;
   background:
-    linear-gradient(rgb(140 230 255), rgb(140 230 255)) center / 1px 14px no-repeat,
-    linear-gradient(rgb(140 230 255), rgb(140 230 255)) center / 14px 1px no-repeat;
+    var(--gp-line) center / 1px 14px no-repeat,
+    var(--gp-line) center / 14px 1px no-repeat;
 }
 /* The caption sits on its own dark tag: under the lens there are usually white letters */
 .gp-cap {
   top: 100%; margin-top: 11px; padding: 5px 6px 5px 8px; border-radius: 999px;
-  background: rgb(8 10 20 / 0.78); box-shadow: 0 0 0 1px rgb(140 230 255 / 0.28);
+  background: rgb(8 10 20 / 0.78); box-shadow: 0 0 0 1px rgb(var(--gp-rgb) / 0.28);
   font: 600 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
   font-style: normal; letter-spacing: 0.18em; text-transform: uppercase;
-  color: rgb(140 230 255); white-space: nowrap;
+  color: rgb(var(--gp-rgb)); white-space: nowrap;
 }
 .gp-pointer[data-state="loupe"] .gp-cross, .gp-pointer[data-state="loupe"] .gp-cap { opacity: 1; transition: opacity 0.25s 0.08s; }
 
@@ -129,8 +157,8 @@ html[data-glass-pointer] .lg-root .gp-pointer.lg-glass[data-state="loupe"] { --l
 .gp-blueprint .m-ch {
   color: transparent;
   background:
-    repeating-linear-gradient(0deg, rgb(140 230 255 / 0.95) 0 1px, transparent 1px 7px),
-    repeating-linear-gradient(90deg, rgb(140 230 255 / 0.95) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(0deg, rgb(var(--gp-rgb) / 0.95) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(90deg, rgb(var(--gp-rgb) / 0.95) 0 1px, transparent 1px 7px),
     rgb(60 170 255 / 0.18);
   -webkit-background-clip: text; background-clip: text;
 }
@@ -141,8 +169,8 @@ html[data-glass-pointer] .lg-root .gp-pointer.lg-glass[data-state="loupe"] { --l
 .gp-node {
   display: block; position: absolute; left: calc(-2rem - 5px); top: 2.05rem;
   width: 12px; height: 12px; border-radius: 50%;
-  border: 1.5px solid rgb(255 255 255 / 0.6); background: #0b0a12;
-  transition: scale 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s, box-shadow 0.18s;
+  border: 1.5px solid rgb(255 255 255 / 0.6); background: var(--color-ink);
+  transition: scale 0.18s var(--gp-ease), background-color 0.18s, box-shadow 0.18s;
 }
 /* The row under the pointer lights its node (quicker in than out) */
 [data-m-timeline] > [data-rise]:hover .gp-node {

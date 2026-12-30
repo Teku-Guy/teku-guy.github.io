@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getPosts, formatDate } from '@/lib/blog';
 import { SITE_CONFIG } from '@/lib/constants';
-import { kicker } from '@/components/site/classes';
+import { kicker, page, textLink } from '@/components/site/classes';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -16,8 +16,8 @@ const { title, description, pubDate, updatedDate, draft } = post.data;
 ---
 
 <BaseLayout title={`${title} · ${SITE_CONFIG.name}`} description={description}>
-  <article class="mx-auto max-w-[46rem] px-gutter pt-44 pb-24 max-[860px]:pt-28 max-[860px]:pb-12">
-    <a class="-my-[11px] inline-flex min-h-[44px] items-center text-[0.9rem] text-white/70 hover:text-white" href="/blog" data-intro style="--i:-6">← All posts</a>
+  <article class:list={[page, 'max-w-[46rem]']}>
+    <a class:list={[textLink, 'text-[0.9rem]']} href="/blog" data-intro style="--i:-6">← All posts</a>
     <p class:list={[kicker, 'mt-10 mb-5']} data-intro style="--i:-5">
       <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
       {updatedDate && <span> · Updated {formatDate(updatedDate)}</span>}

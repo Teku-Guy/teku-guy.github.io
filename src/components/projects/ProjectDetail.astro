@@ -1,0 +1,41 @@
+---
+// One project's details, shown in the glass card over the list of all projects:
+// its picture or demo clip, what it is, what it is for, what it is built with,
+// and its links. All of them are in the page, hidden; scripts/projects.ts shows one.
+import type { Project } from '@/data/projects';
+import { monthYear } from '@/data/projects';
+import { kicker } from '@/components/site/classes';
+import ProjectArt from './ProjectArt.astro';
+import ProjectLinks from './ProjectLinks.astro';
+
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+const label = `${kicker} mt-5 mb-1.5 !text-[0.72rem]`;
+---
+
+<article class="pj-detail-item" data-pj-detail={p.id} hidden>
+  <ProjectArt project={p} class="pj-detail-art" alt={`${p.clip ? 'Demo' : 'Screenshot'} of ${p.name}`} clip sizes="(min-width: 861px) 34rem, 92vw" />
+  <div class="min-w-0">
+    <p class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.85rem] text-white/70 tabular-nums">
+      <span>{p.kind} · {monthYear(p.date)}</span>
+      {p.status && <span class="pj-status">{p.status}</span>}
+      {p.live && <span class="pj-live">Live</span>}
+    </p>
+    <h3 class="mt-2 text-[length:clamp(1.9rem,4vw,3rem)] leading-none font-bold tracking-[-0.04em]" id={`pj-title-${p.id}`}>{p.name}</h3>
+    <h4 class={label}>What it is</h4>
+    <p class="text-[1rem] leading-[1.55] text-white/90">{p.what}</p>
+    {p.solves && (
+      <>
+        <h4 class={label}>What it’s for</h4>
+        <p class="text-[1rem] leading-[1.55] text-white/90">{p.solves}</p>
+      </>
+    )}
+    <h4 class={label}>Built with</h4>
+    <ul class="pj-stack">
+      {p.stack.map((s) => <li>{s}</li>)}
+    </ul>
+    <ProjectLinks project={p} class="mt-6" />
+  </div>
+</article>

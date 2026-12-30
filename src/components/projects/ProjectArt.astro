@@ -1,0 +1,35 @@
+---
+// A project's picture: its screenshot or, when it has none, a drawn cover (the
+// project's name on a grid, in its kind's colours). The caller sets the size
+// and shape with `class`.
+// Screenshots are remote; Astro fetches and optimizes them at build time (their
+// host must be listed under image.domains in astro.config.mjs).
+import { Image } from 'astro:assets';
+import type { Project } from '@/data/projects';
+
+interface Props {
+  project: Project;
+  class?: string;
+  /** Text for the picture. Leave out where the name is right next to it. */
+  alt?: string;
+  /** Play the project's demo clip where it has one. Lists leave this off: a clip runs to megabytes. */
+  clip?: boolean;
+  /** The widths to generate, and the `sizes` the browser picks one by. */
+  widths?: number[];
+  sizes?: string;
+}
+const { project: p, class: cls, alt = '', clip = false, widths = [640, 1152], sizes = '100vw' } = Astro.props;
+---
+
+<span class:list={['pj-art', cls]} data-kind={p.kind}>
+  {clip && p.clip ? (
+    <img src={p.clip} alt={alt} loading="lazy" decoding="async" />
+  ) : p.image ? (
+    <Image src={p.image.src} alt={alt} width={p.image.width} height={p.image.height} widths={widths} sizes={sizes} />
+  ) : (
+    <span class="pj-art-cover" aria-hidden="true">
+      <span class="pj-art-tag">{p.clip ? 'Demo clip inside' : p.kind}</span>
+      <span class="pj-art-name">{p.name}</span>
+    </span>
+  )}
+</span>

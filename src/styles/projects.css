@@ -1,0 +1,245 @@
+/* The Projects section: the reel's cards, the sheet of all projects, its tiles
+   and the details card (components/home/Work.astro, components/projects/).
+   Only what utilities cannot express is here: the states scripts/projects.ts
+   toggles (.is-open), the layers of a tile, and the timeline.
+
+   Imported unlayered (see tailwind.css), so these rules win over the glass
+   defaults in liquid-glass.css, which live in @layer components. */
+
+/* ---------- A project's picture (ProjectArt). The caller sizes it. ---------- */
+.pj-art {
+  position: relative; display: block; overflow: hidden; container-type: inline-size;
+  background: linear-gradient(135deg, #3a2a7a, #a02c6b);
+}
+.pj-art[data-kind="Web"] { background: linear-gradient(135deg, #1c2f7c, #6a3bbf); }
+.pj-art[data-kind="Other"] { background: linear-gradient(135deg, #0d4a59, #2c4aa6); }
+.pj-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+/* No screenshot: a cover drawn from the project itself. Its name in outlined
+   type (as the years of the timeline are) over a drafting grid, lit from one
+   corner, under a small line saying what kind of project it is. */
+.pj-art-cover {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3.5cqw; padding: 7cqw;
+  background:
+    radial-gradient(75% 85% at 100% 0%, rgb(255 255 255 / 0.2), transparent 62%),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 2rem),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 2rem);
+}
+.pj-art-tag {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font: 600 0.66rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.12em; text-transform: uppercase;
+  color: rgb(255 255 255 / 0.72); white-space: nowrap;
+}
+.pj-art-tag::before { content: ""; width: 1.1rem; height: 1px; background: currentColor; }
+.pj-art-name {
+  font-size: clamp(1.35rem, 15cqw, 5.5rem); line-height: 0.92; font-weight: 700; letter-spacing: -0.045em; overflow-wrap: anywhere;
+  color: rgb(255 255 255 / 0.05); -webkit-text-stroke: 1px rgb(255 255 255 / 0.6);
+}
+/* Outlined type is not set in the system font: its letters are drawn from
+   overlapping shapes, and an outline shows every overlap as a line inside the letter */
+.pj-art-name, .pj-year-label { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+/* On a small cover (a phone's tiles) an outline crowds the letters: the name is solid there */
+@container (width < 13rem) {
+  .pj-art-name { color: rgb(255 255 255 / 0.45); -webkit-text-stroke: 0; letter-spacing: -0.03em; }
+}
+
+/* ---------- Small shared pieces ---------- */
+.pj-stack { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.pj-stack li { padding: 0.28rem 0.65rem; border-radius: 999px; background: rgb(255 255 255 / 0.12); font-size: 0.78rem; line-height: 1.2; }
+.pj-status, .pj-live {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: 0.7rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+}
+.pj-status { color: #ffd98a; }
+.pj-live { color: #8df0b4; }
+.pj-status::before, .pj-live::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+/* A closed fold takes no room; open, it is as tall as what is in it */
+.pj-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s var(--ease-glide); }
+.pj-fold > * { min-height: 0; overflow: hidden; }
+
+/* ---------- A reel card (ProjectCard): pressed, its glass caption rises over the picture ---------- */
+.pj-card.is-open { transform: none !important; } /* hold still while its buttons are in use */
+.pj-cap { display: flex; flex-direction: column; transition: translate 0.5s var(--ease-spring), background-color 0.4s; }
+/* Raised, it carries paragraphs: more smoke and frost, so they read over a white screenshot too */
+.pj-card.is-open .pj-cap.lg-glass { --lg-blur: 14px; background: rgb(14 12 24 / 0.74); }
+@media (width >= 48rem) { .pj-cap { max-height: calc(100% - 2.25rem); } }
+/* A narrow window with a mouse: the reel is pinned to one screen and the
+   caption sits under the picture, so a raised caption would make the card
+   taller than the screen. There it lies over the picture instead, and
+   projects.ts holds the card at the height it had. (On a touch screen the reel
+   is an ordinary row and the card simply grows.) */
+@media (width < 48rem) and (not ((hover: none) and (pointer: coarse))) {
+  .lg-motion:not(.is-static) .pj-card.is-open .pj-cap { position: absolute; inset: auto 0.625rem 0.625rem; margin: 0; max-height: calc(100% - 1.25rem); }
+}
+.pj-cap-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.9rem;
+  padding: 0.85rem 0.85rem 0.85rem 1.2rem; border-radius: inherit; cursor: pointer;
+}
+.pj-cap-head:has(:focus-visible) { outline: 2px solid #fff; outline-offset: -3px; }
+.pj-cap-blurb, .pj-card.is-open .pj-cap-more { grid-template-rows: 1fr; }
+.pj-card.is-open .pj-cap-blurb { grid-template-rows: 0fr; }
+/* Lowered, the details are out of reach of the keyboard and screen readers too */
+.pj-cap-more { min-height: 0; visibility: hidden; transition: grid-template-rows 0.5s var(--ease-glide), visibility 0s 0.5s; }
+.pj-card.is-open .pj-cap-more { visibility: visible; transition-delay: 0s; }
+.pj-card.is-open .pj-cap-more > * { overflow-y: auto; }
+/* The mark on the caption: a plus that turns into a cross */
+.pj-plus {
+  position: relative; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%;
+  background: rgb(255 255 255 / 0.16); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  transition: rotate 0.5s var(--ease-spring), background 0.25s;
+}
+.pj-plus::before, .pj-plus::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 0.85rem; height: 2px; margin: -1px 0 0 -0.425rem;
+  border-radius: 1px; background: #fff; transition: background 0.25s;
+}
+.pj-plus::after { rotate: 90deg; }
+.pj-cap-head:hover .pj-plus { background: rgb(255 255 255 / 0.3); }
+.pj-card.is-open .pj-plus { rotate: 45deg; background: #fff; }
+.pj-card.is-open .pj-plus::before, .pj-card.is-open .pj-plus::after { background: var(--color-ink); }
+
+/* ---------- The sheet of all projects (ProjectSheet) ---------- */
+/* It rises over the whole screen, above the nav bar (z 50) and under the pointer (z 70).
+   The list scrolls inside it, so the details can lie over the list. */
+.pj-sheet {
+  position: fixed; inset: 0; z-index: 60; overflow: hidden; overscroll-behavior: contain;
+  background: rgb(12 10 28 / 0.8);
+  -webkit-backdrop-filter: blur(30px) saturate(1.5); backdrop-filter: blur(30px) saturate(1.5);
+  border-radius: 2.5rem 2.5rem 0 0; translate: 0 100%; visibility: hidden;
+  transition: translate 0.65s var(--ease-glide), border-radius 0.65s var(--ease-glide), visibility 0s 0.65s;
+}
+.pj-sheet.is-open { translate: 0 0; border-radius: 0; visibility: visible; transition-delay: 0s; }
+.pj-sheet-glow {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(46rem 34rem at 12% 18%, rgb(124 92 255 / 0.3), transparent 70%),
+    radial-gradient(40rem 32rem at 88% 72%, rgb(236 72 153 / 0.2), transparent 70%),
+    radial-gradient(34rem 26rem at 62% 4%, rgb(56 160 255 / 0.18), transparent 70%);
+}
+.pj-sheet-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* The bar has no backdrop of its own: Back and the filters are glass pills
+   that the list scrolls under, like the site's nav bar */
+.pj-sheet-bar {
+  position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 0.75rem; padding: 1rem var(--spacing-gutter) 1.5rem;
+  background: linear-gradient(rgb(12 10 28 / 0.72), rgb(12 10 28 / 0)); pointer-events: none;
+}
+.pj-sheet-bar > * { pointer-events: auto; }
+.pj-filters { display: flex; gap: 0.25rem; max-width: 100%; overflow-x: auto; padding: 0.25rem; border-radius: 999px; }
+.pj-filter { flex: none; min-height: 40px; padding: 0 1rem; border-radius: 999px; font-size: 0.9rem; font-weight: 500; white-space: nowrap; cursor: pointer; }
+@media (pointer: coarse) { .pj-filter { min-height: 44px; } }
+.pj-filter:hover { background: rgb(255 255 255 / 0.16); }
+.pj-filter[aria-pressed="true"] { background: #fff; color: var(--color-ink); text-shadow: none; }
+
+/* The timeline: a sticky outlined year, a line, and the year's tiles along it */
+.pj-year { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 2rem; margin-top: 3rem; }
+.pj-year[hidden] { display: none; }
+.pj-year-label {
+  position: sticky; top: 6.75rem; align-self: start;
+  font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1; font-weight: 700; letter-spacing: -0.04em;
+  color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / 0.6);
+}
+.pj-year-count {
+  display: block; margin-top: 0.5rem; font-size: 0.8rem; line-height: 1.2; font-weight: 500; letter-spacing: 0;
+  color: rgb(255 255 255 / 0.6); -webkit-text-stroke: 0;
+}
+.pj-grid {
+  position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); align-content: start; gap: 1rem;
+  padding: 0 0 1rem 1.75rem; border-left: 1px solid rgb(255 255 255 / 0.2);
+}
+.pj-grid::before {
+  content: ""; position: absolute; left: -6.5px; top: 1.1rem; width: 12px; height: 12px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 0 5px rgb(255 255 255 / 0.16);
+}
+
+/* ---------- A tile (ProjectTile): the picture is the tile; the text is on a strip of glass ---------- */
+/* isolation keeps the layers in order: picture, pointer light, glass, rim */
+.pj-tile {
+  --mx: 30%; --my: 0%;
+  position: relative; display: block; isolation: isolate; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 1.5rem;
+  text-align: left; cursor: pointer; background: #1a1533; box-shadow: 0 16px 36px -20px rgb(0 0 0 / 0.85);
+  transition: translate 0.45s var(--ease-glide);
+}
+.pj-tile[hidden] { display: none; }
+.pj-tile:hover { translate: 0 -4px; }
+.pj-tile:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pj-tile-art { position: absolute; inset: 0; z-index: 0; transition: scale 0.7s var(--ease-glide); }
+.pj-tile:hover .pj-tile-art { scale: 1.05; }
+/* Light that follows the pointer across the picture (--mx/--my, set by projects.ts) */
+.pj-tile::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(55% 70% at var(--mx) var(--my), rgb(255 255 255 / 0.22), transparent 65%);
+}
+.pj-tile:hover::before { opacity: 1; }
+/* The tile's own rim: the same specular edge as the site's glass */
+.pj-tile::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none;
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.28),
+    inset 1.5px 1.5px 0.5px -0.5px rgb(255 255 255 / 0.65),
+    inset -1.5px -1.5px 0.5px -0.5px rgb(255 255 255 / 0.32);
+}
+/* The strip: a little frost and smoke so the words read over any picture, with
+   the rim still bending the picture behind it */
+.pj-tile-cap.lg-glass {
+  --lg-blur: 7px; --lg-bright: 0.72;
+  position: absolute; inset: auto 0.5rem 0.5rem; z-index: 2; display: block; padding: 0.65rem 0.9rem 0.75rem; border-radius: 1.05rem;
+  background: rgb(14 12 24 / 0.52); text-shadow: 0 1px 6px rgb(0 0 0 / 0.45);
+  transition: translate 0.5s var(--ease-spring);
+}
+html:not([data-refract]) .pj-tile-cap.lg-glass { --lg-blur: 12px; }
+.pj-tile:hover .pj-tile-cap { translate: 0 -3px; }
+/* A drawn cover's name is smaller here, to stay clear of the strip, which carries the name too */
+.pj-tile .pj-art-name { font-size: clamp(1.25rem, 12cqw, 3rem); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* Tiles arrive one after another as the sheet rises */
+@keyframes pj-in { from { opacity: 0; translate: 0 22px; } }
+.pj-sheet.is-open .pj-tile { animation: pj-in 0.6s var(--ease-glide) backwards; animation-delay: calc(min(var(--i), 14) * 40ms + 120ms); }
+
+/* ---------- A project's details (ProjectDetail): a glass card over the list ---------- */
+.pj-detail {
+  position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 1.5rem var(--spacing-gutter);
+  visibility: hidden; transition: visibility 0s 0.45s;
+}
+.pj-detail.is-open { visibility: visible; transition-delay: 0s; }
+.pj-detail-scrim { position: absolute; inset: 0; background: rgb(6 5 16 / 0.55); opacity: 0; transition: opacity 0.4s; }
+.pj-detail.is-open .pj-detail-scrim { opacity: 1; }
+/* A content surface, so it is frosted and tinted; its rim still bends the tiles behind it */
+.pj-detail-card.lg-glass {
+  --lg-blur: 20px;
+  display: flex; flex-direction: column; width: min(66rem, 100%); max-height: 100%; overflow: hidden; border-radius: 2rem;
+  background: rgb(18 14 38 / 0.6);
+  opacity: 0; scale: 0.95; translate: 0 26px;
+  transition: opacity 0.3s, scale 0.55s var(--ease-spring), translate 0.55s var(--ease-glide);
+}
+.pj-detail.is-open .pj-detail-card { opacity: 1; scale: 1; translate: 0 0; }
+.pj-detail-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem; }
+.pj-detail-item { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: 2rem; padding-bottom: 0.5rem; }
+.pj-detail-item[hidden] { display: none; }
+.pj-detail-art { aspect-ratio: 4 / 3; border-radius: 1.25rem; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12); }
+.pj-detail-art:has(img) { aspect-ratio: auto; }
+.pj-detail-art img { height: auto; max-height: min(70vh, 34rem); }
+
+/* ---------- Narrow screens ---------- */
+@media (width <= 860px) {
+  .pj-year { grid-template-columns: 1fr; margin-top: 2.25rem; }
+  .pj-year-label { position: static; display: flex; align-items: baseline; gap: 0.75rem; margin-bottom: 0.9rem; }
+  .pj-grid { padding-left: 1rem; }
+  /* The details come up from the bottom edge */
+  .pj-detail { place-items: end center; padding: 0; }
+  .pj-detail-card.lg-glass { max-height: 92%; border-radius: 1.75rem 1.75rem 0 0; translate: 0 100%; scale: 1; }
+  .pj-detail-item { grid-template-columns: 1fr; gap: 1.25rem; }
+  .pj-detail-art { aspect-ratio: 16 / 9; }
+  .pj-detail-art img { max-height: 40vh; }
+}
+/* On a phone: two columns of taller tiles, name and date only */
+@media (width <= 600px) {
+  .pj-grid { grid-template-columns: 1fr 1fr; gap: 0.6rem; padding-left: 0.75rem; }
+  .pj-tile { aspect-ratio: 4 / 5; border-radius: 1.15rem; }
+  .pj-tile-cap.lg-glass { inset: auto 0.35rem 0.35rem; padding: 0.5rem 0.65rem 0.6rem; border-radius: 0.85rem; }
+  .pj-tile-blurb { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pj-sheet, .pj-fold, .pj-cap, .pj-cap-more, .pj-plus, .pj-detail-card.lg-glass, .pj-detail-scrim,
+  .pj-tile, .pj-tile-art, .pj-tile-cap.lg-glass { transition: none; }
+  .pj-sheet.is-open .pj-tile { animation: none; }
+}

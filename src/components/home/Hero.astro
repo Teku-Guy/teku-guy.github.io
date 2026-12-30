@@ -2,8 +2,9 @@
 // Hero: the name builds letter by letter, then recedes and blurs on scroll.
 // The portrait tilts under the pointer and drifts at its own speed; each click
 // on it plays the next effect (ripple, droplets, jelly, shine).
-// Below 860px the portrait sits above the name and is kept small, so the name,
-// the tagline and both buttons fit on a phone's first screen.
+// Below 860px the whole hero is centred: portrait, chips, name, tagline and buttons. The portrait takes the height the
+// screen has left over (never less than 38vw), so the name, the tagline and both buttons still fit on a
+// phone's first screen: 33rem is roughly what everything else in the hero needs.
 import { SITE_CONFIG } from '@/lib/constants';
 import Button from '@/components/ui/Button.astro';
 
@@ -13,7 +14,7 @@ const lines = SITE_CONFIG.name.split(' ').map((word) => [...word].map((ch) => ({
 
 <section id="top" class="relative flex min-h-screen flex-col justify-end px-gutter pt-36 pb-16 max-desk:pt-20 max-desk:pb-12">
   <div
-    class="absolute top-[14vh] right-[clamp(1.25rem,7vw,7rem)] w-[min(31vw,25rem)] will-change-transform perspective-[900px] max-desk:relative max-desk:top-auto max-desk:right-auto max-desk:mb-6 max-desk:w-[min(38vw,13rem)]"
+    class="absolute top-[14vh] right-[clamp(1.25rem,7vw,7rem)] w-[min(31vw,25rem)] will-change-transform perspective-[900px] max-desk:relative max-desk:top-auto max-desk:right-auto max-desk:mb-6 max-desk:w-[max(min(38vw,13rem),min(calc((100svh_-_33rem)_*_0.8),20rem,100%))] max-desk:self-center"
     data-m-portrait
   >
     <div
@@ -22,12 +23,12 @@ const lines = SITE_CONFIG.name.split(' ').map((word) => [...word].map((ch) => ({
       data-lens="66"
       data-pop="portrait"
     >
-      <img class="size-full scale-[1.12] object-cover" src="/profile.jpg" alt={`Portrait of ${SITE_CONFIG.name}`} />
+      <img class="size-full scale-[1.12] object-cover max-desk:origin-[35%_78%] max-desk:scale-[1.2]" src="/profile.jpg" alt={`Portrait of ${SITE_CONFIG.name}`} />
     </div>
   </div>
 
   {/* Credentials, not a status: plain dots between them, no green "live" light */}
-  <ul class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-small text-white/80" data-intro style="--i:0">
+  <ul class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-small text-white/80 max-desk:justify-center" data-intro style="--i:0">
     {SITE_CONFIG.proof.map((item) => (
       <li class="flex items-center gap-x-4 not-first:before:size-1 not-first:before:rounded-full not-first:before:bg-white/45 not-first:before:content-['']">{item}</li>
     ))}
@@ -35,21 +36,21 @@ const lines = SITE_CONFIG.name.split(' ').map((word) => [...word].map((ch) => ({
   {/* The heading's box runs under the photo, so only its lines take the pointer and the photo stays reachable.
       Each line is as wide as its letters; the right padding keeps the tight tracking from clipping the last one. */}
   <h1
-    class="pointer-events-none relative z-1 origin-bottom-left text-hero font-bold will-change-[transform,opacity]"
+    class="pointer-events-none relative z-1 origin-bottom-left text-hero font-bold will-change-[transform,opacity] max-desk:origin-bottom"
     aria-label={SITE_CONFIG.name}
     data-m-name
   >
     {lines.map((line) => (
-      <span class="m-line pointer-events-auto w-fit pr-[0.08em]" aria-hidden="true">
+      <span class="m-line pointer-events-auto w-fit pr-[0.08em] max-desk:mx-auto max-desk:pl-[0.08em]" aria-hidden="true">
         {line.map((c) => <span class="m-ch" style={`--i:${c.i}`}>{c.ch}</span>)}
       </span>
     ))}
   </h1>
-  <div class="relative z-1 mt-8 flex flex-wrap items-center justify-between gap-6 max-desk:mt-5 max-desk:gap-5">
+  <div class="relative z-1 mt-8 flex flex-wrap items-center justify-between gap-6 max-desk:mt-5 max-desk:justify-center max-desk:gap-5 max-desk:text-center">
     <p class="max-w-[34rem] text-lead text-white/80" data-intro style="--i:1">
       {SITE_CONFIG.tagline}
     </p>
-    <div class="flex flex-wrap gap-3" data-intro style="--i:2">
+    <div class="flex flex-wrap gap-3 max-desk:justify-center" data-intro style="--i:2">
       <Button href="#experience" data-magnetic>Experience →</Button>
       <Button variant="glass" href="#contact" data-magnetic>Get in touch</Button>
     </div>

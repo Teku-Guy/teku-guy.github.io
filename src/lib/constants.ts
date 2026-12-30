@@ -7,7 +7,7 @@ export const SITE_CONFIG = {
     'Software Engineer (CS Student) | Full-Stack & Embedded Systems Development | C/C++, Java, Python & TypeScript',
   jobTitle: 'Manufacturing Technician & Computer Science Student',
   tagline:
-    'Manufacturing professional at RTX, studying Computer Science. Headed for embedded and real-time software in aerospace and defense.',
+    'Computer Science student and lifelong computer geek. I build web apps and APIs, I’m getting into embedded systems, and I’m always curious how things work.',
   proof: ['Developer', 'Tinkerer', 'Musician'],
   location: 'Santa Barbara, CA',
   email: 'gusmuratalla@gmail.com',

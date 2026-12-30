@@ -28,7 +28,7 @@ const outline = 'font-outline tracking-[-0.02em] text-transparent [-webkit-text-
   <div class="px-5 pt-16" data-rise>
     <h2 class="sr-only">Contact</h2>
     <a
-      class="lg-glass inline-block rounded-full px-8 py-[1.1rem] text-[length:clamp(1rem,2.2vw,1.5rem)] font-semibold"
+      class="lg-glass lg-press inline-block rounded-full px-8 py-[1.1rem] text-[length:clamp(1rem,2.2vw,1.5rem)] font-semibold"
       data-magnetic
       href={`mailto:${SITE_CONFIG.email}`}
     >
@@ -39,6 +39,6 @@ const outline = 'font-outline tracking-[-0.02em] text-transparent [-webkit-text-
         <Button variant="pill" href={s.url} aria-label={s.ariaLabel}>{s.name}</Button>
       ))}
     </div>
-    <p class="mt-6 text-[0.9rem] text-white/70">{SITE_CONFIG.location} · English · Español</p>
+    <p class="mt-6 text-small text-white/70">{SITE_CONFIG.location} · English · Español</p>
   </div>
 </section>

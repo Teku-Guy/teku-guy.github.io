@@ -11,7 +11,7 @@ const posts = await getPosts();
 
 {posts.length > 0 && (
   <Section id="writing" title="Blog">
-    <Button slot="action" variant="text" class="text-[0.95rem]" href="/blog">All posts →</Button>
+    <Button slot="action" variant="text" class="text-small" href="/blog">All posts →</Button>
     <PostList posts={posts.slice(0, 3)} />
   </Section>
 )}

@@ -11,4 +11,4 @@ interface Props {
 const { as: Tag = 'p', class: cls, ...rest } = Astro.props;
 ---
 
-<Tag class:list={['text-[0.8rem] font-semibold tracking-[0.14em] text-white/70 uppercase', cls]} {...rest}><slot /></Tag>
+<Tag class:list={['text-caption font-semibold tracking-[0.14em] text-white/70 uppercase', cls]} {...rest}><slot /></Tag>

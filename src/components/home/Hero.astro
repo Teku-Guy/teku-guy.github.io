@@ -27,7 +27,7 @@ const lines = SITE_CONFIG.name.split(' ').map((word) => [...word].map((ch) => ({
   </div>
 
   {/* Credentials, not a status: plain dots between them, no green "live" light */}
-  <ul class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.9rem] text-white/80" data-intro style="--i:0">
+  <ul class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-small text-white/80" data-intro style="--i:0">
     {SITE_CONFIG.proof.map((item) => (
       <li class="flex items-center gap-x-4 not-first:before:size-1 not-first:before:rounded-full not-first:before:bg-white/45 not-first:before:content-['']">{item}</li>
     ))}

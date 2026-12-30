@@ -94,10 +94,10 @@ html[data-glass-pointer]:not([data-refract]) .lg-root .gp-pointer.lg-glass[data-
    whole pill is lens, so the page behind it bends and splits into colour at the
    rim, like the bead. Only a light smoke tint and a shadow under the letters
    keep the label readable over a white screenshot. */
-html[data-glass-pointer] .lg-root .gp-pointer.lg-glass[data-state="label"] { --lg-blur: 0.5px; --lg-sat: 175%; --lg-bright: 0.9; background: rgb(14 12 24 / 0.34); }
+html[data-glass-pointer] .lg-root .gp-pointer.lg-glass[data-state="label"] { --lg-blur: 0.5px; --lg-sat: 175%; --lg-bright: 0.9; background: --alpha(var(--color-smoke) / 34%); }
 html[data-glass-pointer] .lg-root .gp-pointer.lg-glass[data-state="label"].is-down { background: rgb(60 56 84 / 0.38); }
 /* Where nothing can bend (Safari, Firefox) it is frosted instead, and tinted a little more */
-html[data-glass-pointer]:not([data-refract]) .lg-root .gp-pointer.lg-glass[data-state="label"] { --lg-blur: 7px; background: rgb(14 12 24 / 0.5); }
+html[data-glass-pointer]:not([data-refract]) .lg-root .gp-pointer.lg-glass[data-state="label"] { --lg-blur: 7px; background: --alpha(var(--color-smoke) / 50%); }
 .gp-pointer span {
   font: 650 0.8rem/1 var(--font-display, system-ui); color: #fff; white-space: nowrap;
   text-shadow: 0 0 3px rgb(0 0 0 / 0.8), 0 1px 10px rgb(0 0 0 / 0.55);

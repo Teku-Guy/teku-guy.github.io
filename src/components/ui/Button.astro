@@ -1,5 +1,6 @@
 ---
 // A button or, with `href`, a link that looks like one.
+// Every variant gives a little when pressed (.lg-btn and .lg-press, styles/liquid-glass.css).
 //   solid   white, for the main action
 //   glass   Liquid Glass; `smoke` tints it where it lies over pictures or text
 //   pill    a quiet chip-sized link, 44px tall so it is easy to tap
@@ -18,8 +19,8 @@ const { variant = 'solid', smoke = false, href, class: cls, ...rest } = Astro.pr
 const looks = {
   solid: 'lg-btn lg-btn-solid',
   glass: ['lg-btn lg-glass rounded-full', smoke && 'lg-smoke'],
-  pill: 'inline-flex min-h-[44px] items-center rounded-full bg-white/10 px-4 text-[0.9rem] hover:bg-white/22',
-  text: '-my-[11px] inline-flex min-h-[44px] items-center text-white/70 hover:text-white',
+  pill: 'lg-press inline-flex min-h-[44px] items-center rounded-full bg-white/10 px-4 text-small hover:bg-white/22',
+  text: 'lg-press -my-[11px] inline-flex min-h-[44px] items-center text-white/70 hover:text-white',
 };
 const external = href && /^https?:/.test(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 ---

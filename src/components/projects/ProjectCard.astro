@@ -31,13 +31,13 @@ const more = `pj-more-${p.id}`;
     <div class="pj-cap-head" data-cursor="View more" data-cursor-icon="plus" data-pj-toggle>
       <div class="min-w-0">
         <div class="flex items-baseline justify-between gap-3">
-          <h3 class="text-[1.1rem] font-[650]">
+          <h3 class="text-body font-[650]">
             <button class="cursor-pointer text-left outline-none" type="button" aria-expanded="false" aria-controls={more}>{p.name}</button>
           </h3>
-          <span class="shrink-0 text-[0.8rem] text-white/75 tabular-nums">{p.lang} · {monthYear(p.date)}</span>
+          <span class="shrink-0 text-caption text-white/70 tabular-nums">{p.lang} · {monthYear(p.date)}</span>
         </div>
         <div class="pj-fold pj-cap-blurb">
-          <p class="pt-[0.25rem] text-[0.85rem] leading-[1.35] text-white/80">{p.blurb}</p>
+          <p class="pt-[0.25rem] text-caption leading-[1.35] text-white/80">{p.blurb}</p>
         </div>
       </div>
       <span class="pj-plus" aria-hidden="true"></span>
@@ -46,8 +46,8 @@ const more = `pj-more-${p.id}`;
       <div>
         <div class="px-[1.2rem] pb-[1.1rem]">
           {p.status && <Badge as="p" tone="status" class="mb-2">{p.status}</Badge>}
-          <p class="text-[0.92rem] leading-[1.45] text-white/92">{p.what}</p>
-          {p.solves && <p class="mt-2 text-[0.92rem] leading-[1.45] text-white/75">{p.solves}</p>}
+          <p class="text-small leading-[1.45] text-white/90">{p.what}</p>
+          {p.solves && <p class="mt-2 text-small leading-[1.45] text-white/70">{p.solves}</p>}
           <ProjectStack stack={p.stack} label="Built with" class="mt-3" />
           <ProjectLinks project={p} class="mt-4" />
         </div>

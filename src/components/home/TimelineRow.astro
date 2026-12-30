@@ -13,7 +13,7 @@ interface Props {
   i: number;
 }
 const { as: Heading, when, title, note, where, detail, i } = Astro.props;
-const heading = [Heading === 'h3' ? 'text-[1.5rem]' : 'text-[1.25rem]', 'font-semibold tracking-[-0.02em]'];
+const heading = [Heading === 'h3' ? 'text-title' : 'text-subtitle', 'font-semibold tracking-[-0.02em]'];
 ---
 
 <div
@@ -21,7 +21,7 @@ const heading = [Heading === 'h3' ? 'text-[1.5rem]' : 'text-[1.25rem]', 'font-se
   data-rise
   style={`--i:${i}`}
 >
-  <span class="text-[0.9rem] text-white/70 tabular-nums">{when}</span>
+  <span class="text-small text-white/70 tabular-nums">{when}</span>
   {note ? (
     <div>
       <Heading class:list={heading}>{title}</Heading>
@@ -32,6 +32,6 @@ const heading = [Heading === 'h3' ? 'text-[1.5rem]' : 'text-[1.25rem]', 'font-se
   )}
   <span class="text-right text-white/80 max-desk:text-left">
     {where}
-    {detail && <span class="block text-[0.9rem] text-white/70">{detail}</span>}
+    {detail && <span class="block text-small text-white/70">{detail}</span>}
   </span>
 </div>

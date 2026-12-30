@@ -23,7 +23,7 @@ const items = NAV_ITEMS.filter((item) => hasPosts || item.href !== '#writing').m
 // The ::after extends each link's tap area to 44px without making the bar taller.
 // Under 380px the links lose some side padding so the bar fits a 320px screen.
 const link =
-  "relative after:absolute after:inset-x-0 after:-inset-y-[8px] after:content-[''] rounded-full px-4 py-[0.6rem] text-[0.9rem] whitespace-nowrap transition-[background-color,padding] duration-300 scrolled:px-[0.8rem] scrolled:py-[0.45rem] scrolled:text-[0.8rem] max-desk:px-[0.7rem] max-desk:py-2 max-desk:text-[0.8rem] max-[380px]:px-2";
+  "lg-press relative after:absolute after:inset-x-0 after:-inset-y-[8px] after:content-[''] rounded-full px-4 py-[0.6rem] text-small whitespace-nowrap transition-[background-color,padding] duration-300 scrolled:px-[0.8rem] scrolled:py-[0.45rem] scrolled:text-caption max-desk:px-[0.7rem] max-desk:py-2 max-desk:text-caption max-[380px]:px-2";
 ---
 
 <header

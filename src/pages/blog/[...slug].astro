@@ -20,14 +20,14 @@ const { title, description, pubDate, updatedDate, draft } = post.data;
 
 <BaseLayout title={`${title} · ${SITE_CONFIG.name}`} description={description}>
   <Page as="article" class="max-w-[46rem]">
-    <Button variant="text" class="text-[0.9rem]" href="/blog" data-intro style="--i:-6">← All posts</Button>
+    <Button variant="text" class="text-small" href="/blog" data-intro style="--i:-6">← All posts</Button>
     <Kicker class="mt-10 mb-5" data-intro style="--i:-5">
       <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
       {updatedDate && <span> · Updated {formatDate(updatedDate)}</span>}
       {draft && <Badge tone="draft" class="ml-2 align-middle">draft</Badge>}
     </Kicker>
     <h1 class="text-article font-bold" data-intro style="--i:-4">{title}</h1>
-    <p class="mt-5 text-[1.25rem] leading-[1.5] text-white/70" data-intro style="--i:-3">{description}</p>
+    <p class="mt-5 text-subtitle leading-[1.5] text-white/70" data-intro style="--i:-3">{description}</p>
     <div class="lg-prose mt-12 border-t border-white/14 pt-10" data-intro style="--i:-2">
       <Content />
     </div>

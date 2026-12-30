@@ -56,6 +56,14 @@
   --text-lead: clamp(1.1rem, 1.5vw, 1.35rem);       /* the hero's tagline */
   --text-lead--line-height: 1.45;
 
+  /* Text below the display scale. These carry no leading: the line follows its paragraph. */
+  --text-micro: 0.72rem;      /* labels and badges */
+  --text-caption: 0.8rem;     /* captions, meta lines */
+  --text-small: 0.9rem;       /* secondary text, buttons, chips */
+  --text-body: 1.1rem;        /* running text */
+  --text-subtitle: 1.25rem;
+  --text-title: 1.5rem;
+
   --ease-glide: cubic-bezier(0.2, 0.9, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
@@ -185,7 +193,7 @@
 
   /* ---------- Small shared pieces ---------- */
   .lg-btn {
-    @apply inline-flex items-center gap-2 px-[1.35rem] py-[0.8rem] text-[0.95rem] font-semibold;
+    @apply inline-flex cursor-pointer items-center gap-2 px-[1.35rem] py-[0.8rem] text-small font-semibold;
     transition: scale 0.35s var(--ease-spring), translate 0.45s var(--ease-spring), background 0.2s;
   }
   .lg-btn:hover { scale: 1.045; }
@@ -195,7 +203,7 @@
   /* A small uppercase label with a glowing dot in its tone's colour (ui/Badge.astro) */
   .lg-badge {
     display: inline-flex; align-items: center; gap: 0.4rem;
-    font-size: 0.7rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+    font-size: var(--text-micro); font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
   }
   .lg-badge::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
   .lg-badge[data-tone="status"] { color: #ffd98a; }
@@ -259,11 +267,17 @@
   .lg-motion.is-static :is(.m-ch, [data-intro], [data-rise]) { opacity: 1; translate: none; transform: none; filter: none; transition: none; }
   .lg-motion.is-static [data-m-scrolltext] span { opacity: 1; }
   @media (prefers-reduced-motion: reduce) {
-    .lg-btn { transition: none; }
+    .lg-btn, .lg-press { transition: none; }
   }
 
+  /* Press feedback: what can be pressed answers on the way down, before the
+     click lands, and quickly. Big surfaces give less (--press). After the
+     motion states above, so that it sets their pace while pressed. */
+  :where(.lg-press) { transition: scale 0.35s var(--ease-spring); }
+  .lg-press:active { scale: var(--press, 0.97); transition-duration: 0.1s; }
+
   /* ---------- Long-form text (blog posts) ---------- */
-  .lg-prose { @apply text-[1.1rem] leading-[1.75] text-white/85; }
+  .lg-prose { @apply text-body leading-[1.75] text-white/80; }
   .lg-prose > * + * { margin-top: 1.25em; }
   .lg-prose h2 { @apply mt-[2.2em] text-[1.7rem] leading-tight font-bold tracking-[-0.025em] text-white; }
   .lg-prose h3 { @apply mt-[1.8em] text-[1.3rem] leading-snug font-semibold tracking-[-0.02em] text-white; }
@@ -274,8 +288,26 @@
   .lg-prose li + li { margin-top: 0.4em; }
   .lg-prose blockquote { @apply border-l-2 border-white/30 pl-5 text-white/70 italic; }
   .lg-prose code { @apply rounded-md bg-white/10 px-[0.35em] py-[0.15em] font-mono text-[0.9em]; }
-  .lg-prose pre { @apply overflow-x-auto rounded-2xl border border-white/10 bg-night/70 p-5 text-[0.9rem] leading-relaxed; }
+  .lg-prose pre { @apply overflow-x-auto rounded-2xl border border-white/10 bg-night/70 p-5 text-small leading-relaxed; }
   .lg-prose pre code { @apply bg-transparent p-0; }
   .lg-prose img { @apply rounded-2xl; }
   .lg-prose hr { @apply border-white/15; }
+}
+
+/* ---------- Less transparency, more contrast ----------
+   For a visitor who asks their system for either, glass is a solid dark
+   surface: nothing shows through it and nothing behind it is blurred.
+   Unlayered and !important, so that it wins over the filter glass.ts sets on
+   each element and over the tints in pointer.css and projects.css. The pointer
+   keeps its lens: it has to show what is under it. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .lg-glass:not(.gp-pointer) {
+    background: var(--color-smoke) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    text-shadow: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .lg-glass:not(.gp-pointer) { border-color: rgb(255 255 255 / 0.6); }
 }

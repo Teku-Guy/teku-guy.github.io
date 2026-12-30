@@ -4,8 +4,11 @@
 @import "./tailwind.css";
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
+  /* Links to a section glide there, unless the visitor has asked for less motion */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {

@@ -9,10 +9,10 @@
 //
 // A card is not a link: pressing it raises its caption to show what the project
 // is, with its links (components/projects/ProjectCard.astro).
-import { h2 } from '@/components/site/classes';
 import { all, recent } from '@/data/projects';
 import ProjectCard from '@/components/projects/ProjectCard.astro';
 import ProjectSheet from '@/components/projects/ProjectSheet.astro';
+import ReelCard from '@/components/projects/ReelCard.astro';
 
 const cards = recent.length + 1; // the recent projects, plus the card that opens the sheet
 const total = String(cards).padStart(2, '0');
@@ -30,7 +30,7 @@ const peek = all.filter((p) => !p.reel).slice(0, 6);
   <div class="sticky top-0 flex h-screen flex-col justify-center gap-7 overflow-hidden byhand:static byhand:h-auto byhand:overflow-visible">
     <div class="flex items-end justify-between gap-4 px-gutter pt-12 touch:pt-0">
       <div class="min-w-0">
-        <h2 class={h2} data-reveal>Projects</h2>
+        <h2 class="text-section font-bold" data-reveal>Projects</h2>
         <p class="mt-3 text-[0.95rem] text-white/70">The {recent.length} most recent. Press a card for the details.</p>
       </div>
       <span class="shrink-0 text-[0.95rem] whitespace-nowrap text-white/70 tabular-nums" aria-hidden="true">
@@ -39,8 +39,9 @@ const peek = all.filter((p) => !p.reel).slice(0, 6);
     </div>
     <div class="flex w-max gap-6 px-gutter will-change-transform perspective-[1200px] max-md:gap-4 byhand:w-auto byhand:snap-x byhand:snap-mandatory byhand:overflow-x-auto" data-m-track>
       {recent.map((p) => <ProjectCard project={p} />)}
-      <button
-        class="lg-glass group relative flex h-[min(54vh,30rem)] w-[min(76vw,36rem)] flex-none cursor-pointer flex-col justify-between rounded-[2rem] p-7 text-left max-md:h-auto max-md:min-h-[17rem] max-md:w-[80vw] max-md:rounded-[1.5rem] max-md:p-5 byhand:snap-center"
+      <ReelCard
+        as="button"
+        class="lg-glass flex cursor-pointer flex-col justify-between p-7 text-left max-md:min-h-[17rem] max-md:p-5"
         type="button"
         aria-haspopup="dialog"
         data-cursor="View all"
@@ -59,7 +60,7 @@ const peek = all.filter((p) => !p.reel).slice(0, 6);
           </span>
           <span class="grid size-12 place-items-center rounded-full bg-white text-[1.4rem] text-ink transition-transform duration-500 ease-spring group-hover:-translate-y-1.5" aria-hidden="true">↑</span>
         </span>
-      </button>
+      </ReelCard>
     </div>
     <div class="mx-gutter h-0.5 bg-white/16" aria-hidden="true">
       <i class="block h-full origin-left bg-white [transform:scaleX(0)]" data-m-progress></i>

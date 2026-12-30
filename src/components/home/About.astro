@@ -3,12 +3,13 @@
 // Skill chips: the pointer stays a (larger) glass lens over them, and each click
 // plays the next effect (ripple, droplets, jelly, shine) through the chips.
 import { ABOUT_TEXT, SKILLS } from '@/lib/constants';
-import { block, kicker, chip } from '@/components/site/classes';
+import Section from '@/components/ui/Section.astro';
+import Kicker from '@/components/ui/Kicker.astro';
+import Chip from '@/components/ui/Chip.astro';
 ---
 
-<section id="about" class={block}>
-  <h2 class:list={[kicker, 'mb-6']}>About</h2>
-  <p class="max-w-[62rem] text-[length:clamp(1.6rem,3.7vw,3.3rem)] leading-[1.18] font-semibold tracking-[-0.03em]" data-m-scrolltext>
+<Section id="about" kicker="About">
+  <p class="max-w-[62rem] text-statement font-semibold" data-m-scrolltext>
     {ABOUT_TEXT.statement}
   </p>
 
@@ -19,12 +20,12 @@ import { block, kicker, chip } from '@/components/site/classes';
     <div class="space-y-7">
       {SKILLS.map((group, i) => (
         <div data-rise style={`--i:${i + 1}`}>
-          <h3 class:list={[kicker, 'mb-3']}>{group.title}</h3>
+          <Kicker as="h3" class="mb-3">{group.title}</Kicker>
           <ul class="flex flex-wrap gap-2">
-            {group.skills.map((skill) => <li class={chip} data-lens data-pop="skills">{skill}</li>)}
+            {group.skills.map((skill) => <Chip data-lens data-pop="skills">{skill}</Chip>)}
           </ul>
         </div>
       ))}
     </div>
   </div>
-</section>
+</Section>

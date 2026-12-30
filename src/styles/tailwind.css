@@ -4,11 +4,3 @@
 @import "./liquid-glass.css";
 @import "./pointer.css";
 @import "./projects.css";
-
-/* Tokens for the page-level styles in global.css */
-@theme {
-  --color-background-primary: #0f1419;   /* scrollbar track */
-  --color-accent-primary: #a78bfa;       /* selection, focus ring */
-  --font-family-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
-  --noise-opacity: 0.03;
-}

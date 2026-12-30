@@ -35,24 +35,14 @@
   font-size: clamp(1.35rem, 15cqw, 5.5rem); line-height: 0.92; font-weight: 700; letter-spacing: -0.045em; overflow-wrap: anywhere;
   color: rgb(255 255 255 / 0.05); -webkit-text-stroke: 1px rgb(255 255 255 / 0.6);
 }
-/* Outlined type is not set in the system font: its letters are drawn from
-   overlapping shapes, and an outline shows every overlap as a line inside the letter */
-.pj-art-name, .pj-year-label { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+/* Outlined type has its own font (see --font-outline) */
+.pj-art-name, .pj-year-label { font-family: var(--font-outline); }
 /* On a small cover (a phone's tiles) an outline crowds the letters: the name is solid there */
 @container (width < 13rem) {
   .pj-art-name { color: rgb(255 255 255 / 0.45); -webkit-text-stroke: 0; letter-spacing: -0.03em; }
 }
 
 /* ---------- Small shared pieces ---------- */
-.pj-stack { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.pj-stack li { padding: 0.28rem 0.65rem; border-radius: 999px; background: rgb(255 255 255 / 0.12); font-size: 0.78rem; line-height: 1.2; }
-.pj-status, .pj-live {
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  font-size: 0.7rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
-}
-.pj-status { color: #ffd98a; }
-.pj-live { color: #8df0b4; }
-.pj-status::before, .pj-live::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
 /* A closed fold takes no room; open, it is as tall as what is in it */
 .pj-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s var(--ease-glide); }
 .pj-fold > * { min-height: 0; overflow: hidden; }

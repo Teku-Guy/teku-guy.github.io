@@ -3,15 +3,16 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import PostList from '@/components/site/PostList.astro';
 import { getPosts } from '@/lib/blog';
 import { SITE_CONFIG } from '@/lib/constants';
-import { kicker, page } from '@/components/site/classes';
+import Page from '@/components/ui/Page.astro';
+import Kicker from '@/components/ui/Kicker.astro';
 
 const posts = await getPosts();
 ---
 
 <BaseLayout title={`Blog · ${SITE_CONFIG.name}`} description={`Notes from ${SITE_CONFIG.name} on hardware, embedded software and building things.`}>
-  <section class:list={[page, 'min-h-[70vh] max-w-[78rem]']}>
-    <p class:list={[kicker, 'mb-5']} data-intro style="--i:-6">Notes</p>
-    <h1 class="mb-14 text-[length:clamp(3rem,10vw,8rem)] leading-[0.9] font-bold tracking-[-0.05em]" data-intro style="--i:-5">Blog</h1>
+  <Page class="min-h-[70vh] max-w-[78rem]">
+    <Kicker class="mb-5" data-intro style="--i:-6">Notes</Kicker>
+    <h1 class="mb-14 text-page font-bold" data-intro style="--i:-5">Blog</h1>
     <PostList posts={posts} />
-  </section>
+  </Page>
 </BaseLayout>

@@ -1,0 +1,25 @@
+---
+// A section of the home page, at the page's width. On a phone the padding is
+// smaller: two sections' worth should not blank out a third of the screen.
+//   title    a display heading, revealed word by word; the "action" slot sits across from it
+//   kicker   a small label instead
+import Kicker from './Kicker.astro';
+
+interface Props {
+  id: string;
+  title?: string;
+  kicker?: string;
+}
+const { id, title, kicker } = Astro.props;
+---
+
+<section id={id} class="mx-auto max-w-[78rem] px-gutter pt-36 pb-24 max-desk:pt-20 max-desk:pb-12">
+  {title && (
+    <div class="mb-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <h2 class="text-section font-bold" data-reveal>{title}</h2>
+      <slot name="action" />
+    </div>
+  )}
+  {kicker && <Kicker as="h2" class="mb-6">{kicker}</Kicker>}
+  <slot />
+</section>

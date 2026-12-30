@@ -1,0 +1,11 @@
+---
+// The body of a page of its own (the blog): more room under the nav bar than a
+// home page section has. The caller sets the width with `class`.
+interface Props {
+  as?: 'section' | 'article';
+  class?: string;
+}
+const { as: Tag = 'section', class: cls } = Astro.props;
+---
+
+<Tag class:list={['mx-auto px-gutter pt-44 pb-24 max-desk:pt-28 max-desk:pb-12', cls]}><slot /></Tag>

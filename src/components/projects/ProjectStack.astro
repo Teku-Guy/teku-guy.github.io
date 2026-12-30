@@ -1,0 +1,16 @@
+---
+// What a project is built with, as a row of chips. `label` names the list for
+// screen readers where no heading does.
+import Chip from '@/components/ui/Chip.astro';
+
+interface Props {
+  stack: string[];
+  label?: string;
+  class?: string;
+}
+const { stack, label, class: cls } = Astro.props;
+---
+
+<ul class:list={['flex flex-wrap gap-[0.35rem]', cls]} aria-label={label}>
+  {stack.map((s) => <Chip variant="flat">{s}</Chip>)}
+</ul>

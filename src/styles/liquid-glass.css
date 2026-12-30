@@ -16,7 +16,45 @@
   --color-orb-blue: #0aa5ff;
   --color-orb-amber: #ffb020;
 
+  --color-accent: #a78bfa;       /* selection, focus ring */
+  --color-track: #0f1419;        /* scrollbar track */
+
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+  /* Outlined type is not set in the system font: SF Pro builds letters such as
+     "e" from overlapping shapes, and a text stroke draws every overlap as a
+     stray line inside the letter. */
+  --font-outline: "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  /* Display type. Each size carries its own leading and tracking, and both
+     tighten as the type grows: `text-section` sets all three. */
+  --text-hero: clamp(3.6rem, 15.5vw, 15.5rem);      /* the name */
+  --text-hero--line-height: 0.86;
+  --text-hero--letter-spacing: -0.055em;
+  --text-marquee: clamp(3.5rem, 13vw, 13rem);       /* the contact marquee */
+  --text-marquee--line-height: 1.05;
+  --text-marquee--letter-spacing: -0.05em;
+  --text-page: clamp(3rem, 10vw, 8rem);             /* the title of a page of its own */
+  --text-page--line-height: 0.9;
+  --text-page--letter-spacing: -0.05em;
+  --text-sheet: clamp(2.4rem, 7vw, 5.5rem);         /* the title of the projects sheet */
+  --text-sheet--line-height: 0.95;
+  --text-sheet--letter-spacing: -0.045em;
+  --text-section: clamp(2.2rem, 6vw, 5rem);         /* a home page section's heading */
+  --text-section--line-height: 1;
+  --text-section--letter-spacing: -0.04em;
+  --text-article: clamp(2.2rem, 6vw, 4.2rem);       /* a blog post's title */
+  --text-article--line-height: 1.02;
+  --text-article--letter-spacing: -0.04em;
+  --text-headline: clamp(1.9rem, 4vw, 3rem);        /* a project's name in its details */
+  --text-headline--line-height: 1;
+  --text-headline--letter-spacing: -0.04em;
+  --text-statement: clamp(1.6rem, 3.7vw, 3.3rem);   /* the About statement */
+  --text-statement--line-height: 1.18;
+  --text-statement--letter-spacing: -0.03em;
+  --text-row: clamp(1.3rem, 2.6vw, 2.2rem);         /* a post's title in a list */
+  --text-row--letter-spacing: -0.025em;
+  --text-lead: clamp(1.1rem, 1.5vw, 1.35rem);       /* the hero's tagline */
+  --text-lead--line-height: 1.45;
 
   --ease-glide: cubic-bezier(0.2, 0.9, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -154,9 +192,15 @@
   .lg-btn:active { scale: 0.97; }
   .lg-btn-solid { @apply rounded-full bg-white text-ink; }
 
-  .lg-ph {
-    @apply ml-2 inline-block rounded-full border border-dashed border-white/45 px-2 py-[0.1rem] align-middle text-[0.75rem] font-semibold tracking-[0.06em] text-white/70 uppercase;
+  /* A small uppercase label with a glowing dot in its tone's colour (ui/Badge.astro) */
+  .lg-badge {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.7rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
   }
+  .lg-badge::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+  .lg-badge[data-tone="status"] { color: #ffd98a; }
+  .lg-badge[data-tone="live"] { color: #8df0b4; }
+  .lg-badge[data-tone="draft"] { color: rgb(255 255 255 / 0.7); }
   .lg-thumb { @apply overflow-hidden bg-linear-135 from-[#3a2a7a] to-[#a02c6b]; }
   .lg-thumb img { @apply size-full object-cover; }
 

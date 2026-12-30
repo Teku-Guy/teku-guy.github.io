@@ -6,6 +6,7 @@
 import type { Project } from '@/data/projects';
 import { monthYear } from '@/data/projects';
 import ProjectArt from './ProjectArt.astro';
+import Badge from '@/components/ui/Badge.astro';
 
 interface Props {
   project: Project;
@@ -29,7 +30,7 @@ const { project: p, index } = Astro.props;
   <span class="lg-glass pj-tile-cap">
     <span class="flex items-center justify-between gap-3 text-[0.72rem] text-white/80 tabular-nums">
       <span>{monthYear(p.date)} · {p.lang}</span>
-      {p.live && <span class="pj-live">Live</span>}
+      {p.live && <Badge tone="live">Live</Badge>}
     </span>
     <span class="mt-1 block text-[1.05rem] leading-tight font-[650]">{p.name}</span>
     {p.blurb && <span class="pj-tile-blurb mt-0.5 line-clamp-1 text-[0.8rem] leading-[1.35] text-white/80">{p.blurb}</span>}

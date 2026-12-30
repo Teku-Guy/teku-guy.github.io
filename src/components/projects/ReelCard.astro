@@ -1,0 +1,22 @@
+---
+// The size and shape every card of the home page reel shares: a project's card
+// and the card that opens the sheet of all projects. The caller adds the rest.
+import type { HTMLTag } from 'astro/types';
+
+interface Props {
+  as: HTMLTag;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { as: Tag, class: cls, ...rest } = Astro.props;
+---
+
+<Tag
+  class:list={[
+    'group relative h-[min(54vh,30rem)] w-[min(76vw,36rem)] flex-none rounded-[2rem] max-md:h-auto max-md:w-[80vw] max-md:rounded-[1.5rem] byhand:snap-center',
+    cls,
+  ]}
+  {...rest}
+>
+  <slot />
+</Tag>

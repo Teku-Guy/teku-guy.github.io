@@ -3,7 +3,10 @@ import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getPosts, formatDate } from '@/lib/blog';
 import { SITE_CONFIG } from '@/lib/constants';
-import { kicker, page, textLink } from '@/components/site/classes';
+import Page from '@/components/ui/Page.astro';
+import Kicker from '@/components/ui/Kicker.astro';
+import Button from '@/components/ui/Button.astro';
+import Badge from '@/components/ui/Badge.astro';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -16,17 +19,17 @@ const { title, description, pubDate, updatedDate, draft } = post.data;
 ---
 
 <BaseLayout title={`${title} · ${SITE_CONFIG.name}`} description={description}>
-  <article class:list={[page, 'max-w-[46rem]']}>
-    <a class:list={[textLink, 'text-[0.9rem]']} href="/blog" data-intro style="--i:-6">← All posts</a>
-    <p class:list={[kicker, 'mt-10 mb-5']} data-intro style="--i:-5">
+  <Page as="article" class="max-w-[46rem]">
+    <Button variant="text" class="text-[0.9rem]" href="/blog" data-intro style="--i:-6">← All posts</Button>
+    <Kicker class="mt-10 mb-5" data-intro style="--i:-5">
       <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
       {updatedDate && <span> · Updated {formatDate(updatedDate)}</span>}
-      {draft && <span class="lg-ph">draft</span>}
-    </p>
-    <h1 class="text-[length:clamp(2.2rem,6vw,4.2rem)] leading-[1.02] font-bold tracking-[-0.04em]" data-intro style="--i:-4">{title}</h1>
+      {draft && <Badge tone="draft" class="ml-2 align-middle">draft</Badge>}
+    </Kicker>
+    <h1 class="text-article font-bold" data-intro style="--i:-4">{title}</h1>
     <p class="mt-5 text-[1.25rem] leading-[1.5] text-white/70" data-intro style="--i:-3">{description}</p>
     <div class="lg-prose mt-12 border-t border-white/14 pt-10" data-intro style="--i:-2">
       <Content />
     </div>
-  </article>
+  </Page>
 </BaseLayout>

@@ -4,15 +4,17 @@
 // and its links. All of them are in the page, hidden; scripts/projects.ts shows one.
 import type { Project } from '@/data/projects';
 import { monthYear } from '@/data/projects';
-import { kicker } from '@/components/site/classes';
+import Kicker from '@/components/ui/Kicker.astro';
+import Badge from '@/components/ui/Badge.astro';
 import ProjectArt from './ProjectArt.astro';
 import ProjectLinks from './ProjectLinks.astro';
+import ProjectStack from './ProjectStack.astro';
 
 interface Props {
   project: Project;
 }
 const { project: p } = Astro.props;
-const label = `${kicker} mt-5 mb-1.5 !text-[0.72rem]`;
+const label = { as: 'h4', class: 'mt-5 mb-1.5 !text-[0.72rem]' } as const;
 ---
 
 <article class="pj-detail-item" data-pj-detail={p.id} hidden>
@@ -20,22 +22,20 @@ const label = `${kicker} mt-5 mb-1.5 !text-[0.72rem]`;
   <div class="min-w-0">
     <p class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.85rem] text-white/70 tabular-nums">
       <span>{p.kind} · {monthYear(p.date)}</span>
-      {p.status && <span class="pj-status">{p.status}</span>}
-      {p.live && <span class="pj-live">Live</span>}
+      {p.status && <Badge tone="status">{p.status}</Badge>}
+      {p.live && <Badge tone="live">Live</Badge>}
     </p>
-    <h3 class="mt-2 text-[length:clamp(1.9rem,4vw,3rem)] leading-none font-bold tracking-[-0.04em]" id={`pj-title-${p.id}`}>{p.name}</h3>
-    <h4 class={label}>What it is</h4>
+    <h3 class="mt-2 text-headline font-bold" id={`pj-title-${p.id}`}>{p.name}</h3>
+    <Kicker {...label}>What it is</Kicker>
     <p class="text-[1rem] leading-[1.55] text-white/90">{p.what}</p>
     {p.solves && (
       <>
-        <h4 class={label}>What it’s for</h4>
+        <Kicker {...label}>What it’s for</Kicker>
         <p class="text-[1rem] leading-[1.55] text-white/90">{p.solves}</p>
       </>
     )}
-    <h4 class={label}>Built with</h4>
-    <ul class="pj-stack">
-      {p.stack.map((s) => <li>{s}</li>)}
-    </ul>
+    <Kicker {...label}>Built with</Kicker>
+    <ProjectStack stack={p.stack} />
     <ProjectLinks project={p} class="mt-6" />
   </div>
 </article>

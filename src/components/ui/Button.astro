@@ -1,0 +1,31 @@
+---
+// A button or, with `href`, a link that looks like one.
+//   solid   white, for the main action
+//   glass   Liquid Glass; `smoke` tints it where it lies over pictures or text
+//   pill    a quiet chip-sized link, 44px tall so it is easy to tap
+//   text    a quiet text link, 44px tall for tapping; the negative margin keeps
+//           it from moving the text around it. The caller adds the text size.
+// A link to another site opens in a new tab.
+interface Props {
+  variant?: 'solid' | 'glass' | 'pill' | 'text';
+  smoke?: boolean;
+  href?: string;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { variant = 'solid', smoke = false, href, class: cls, ...rest } = Astro.props;
+
+const looks = {
+  solid: 'lg-btn lg-btn-solid',
+  glass: ['lg-btn lg-glass rounded-full', smoke && 'lg-smoke'],
+  pill: 'inline-flex min-h-[44px] items-center rounded-full bg-white/10 px-4 text-[0.9rem] hover:bg-white/22',
+  text: '-my-[11px] inline-flex min-h-[44px] items-center text-white/70 hover:text-white',
+};
+const external = href && /^https?:/.test(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+---
+
+{href ? (
+  <a class:list={[looks[variant], cls]} href={href} {...external} {...rest}><slot /></a>
+) : (
+  <button class:list={[looks[variant], cls]} type="button" {...rest}><slot /></button>
+)}

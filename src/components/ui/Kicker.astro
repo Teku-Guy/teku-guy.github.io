@@ -1,0 +1,14 @@
+---
+// A small uppercase label over a block: "About", a skill group's name, a
+// post's date. `as` picks the element (a paragraph unless told otherwise).
+import type { HTMLTag } from 'astro/types';
+
+interface Props {
+  as?: HTMLTag;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { as: Tag = 'p', class: cls, ...rest } = Astro.props;
+---
+
+<Tag class:list={['text-[0.8rem] font-semibold tracking-[0.14em] text-white/70 uppercase', cls]} {...rest}><slot /></Tag>

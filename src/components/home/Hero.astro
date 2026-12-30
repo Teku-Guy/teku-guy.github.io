@@ -5,6 +5,7 @@
 // Below 860px the portrait sits above the name and is kept small, so the name,
 // the tagline and both buttons fit on a phone's first screen.
 import { SITE_CONFIG } from '@/lib/constants';
+import Button from '@/components/ui/Button.astro';
 
 let n = 0;
 const lines = SITE_CONFIG.name.split(' ').map((word) => [...word].map((ch) => ({ ch, i: n++ })));
@@ -34,7 +35,7 @@ const lines = SITE_CONFIG.name.split(' ').map((word) => [...word].map((ch) => ({
   {/* The heading's box runs under the photo, so only its lines take the pointer and the photo stays reachable.
       Each line is as wide as its letters; the right padding keeps the tight tracking from clipping the last one. */}
   <h1
-    class="pointer-events-none relative z-1 origin-bottom-left text-[length:clamp(3.6rem,15.5vw,15.5rem)] leading-[0.86] font-bold tracking-[-0.055em] will-change-[transform,opacity]"
+    class="pointer-events-none relative z-1 origin-bottom-left text-hero font-bold will-change-[transform,opacity]"
     aria-label={SITE_CONFIG.name}
     data-m-name
   >
@@ -45,12 +46,12 @@ const lines = SITE_CONFIG.name.split(' ').map((word) => [...word].map((ch) => ({
     ))}
   </h1>
   <div class="relative z-1 mt-8 flex flex-wrap items-center justify-between gap-6 max-desk:mt-5 max-desk:gap-5">
-    <p class="max-w-[34rem] text-[length:clamp(1.1rem,1.5vw,1.35rem)] leading-[1.45] text-white/80" data-intro style="--i:1">
+    <p class="max-w-[34rem] text-lead text-white/80" data-intro style="--i:1">
       {SITE_CONFIG.tagline}
     </p>
     <div class="flex flex-wrap gap-3" data-intro style="--i:2">
-      <a class="lg-btn lg-btn-solid" data-magnetic href="#experience">Experience →</a>
-      <a class="lg-btn lg-glass rounded-full" data-magnetic href="#contact">Get in touch</a>
+      <Button href="#experience" data-magnetic>Experience →</Button>
+      <Button variant="glass" href="#contact" data-magnetic>Get in touch</Button>
     </div>
   </div>
 </section>

@@ -7,6 +7,9 @@ import type { Project } from '@/data/projects';
 import { monthYear } from '@/data/projects';
 import ProjectArt from './ProjectArt.astro';
 import ProjectLinks from './ProjectLinks.astro';
+import ProjectStack from './ProjectStack.astro';
+import ReelCard from './ReelCard.astro';
+import Badge from '@/components/ui/Badge.astro';
 
 interface Props {
   project: Project;
@@ -15,8 +18,9 @@ const { project: p } = Astro.props;
 const more = `pj-more-${p.id}`;
 ---
 
-<article
-  class="lg-thumb pj-card group relative h-[min(54vh,30rem)] w-[min(76vw,36rem)] flex-none rounded-[2rem] [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] [transition:transform_0.5s_var(--ease-glide)] max-md:flex max-md:h-auto max-md:w-[80vw] max-md:flex-col max-md:rounded-[1.5rem] byhand:snap-center"
+<ReelCard
+  as="article"
+  class="lg-thumb pj-card [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] [transition:transform_0.5s_var(--ease-glide)] max-md:flex max-md:flex-col"
   data-tilt
   data-pj-card
 >
@@ -41,15 +45,13 @@ const more = `pj-more-${p.id}`;
     <div class="pj-fold pj-cap-more" id={more}>
       <div>
         <div class="px-[1.2rem] pb-[1.1rem]">
-          {p.status && <p class="pj-status mb-2">{p.status}</p>}
+          {p.status && <Badge as="p" tone="status" class="mb-2">{p.status}</Badge>}
           <p class="text-[0.92rem] leading-[1.45] text-white/92">{p.what}</p>
           {p.solves && <p class="mt-2 text-[0.92rem] leading-[1.45] text-white/75">{p.solves}</p>}
-          <ul class="pj-stack mt-3" aria-label="Built with">
-            {p.stack.map((s) => <li>{s}</li>)}
-          </ul>
+          <ProjectStack stack={p.stack} label="Built with" class="mt-3" />
           <ProjectLinks project={p} class="mt-4" />
         </div>
       </div>
     </div>
   </div>
-</article>
+</ReelCard>

@@ -1,8 +1,10 @@
 ---
 // Rows of blog posts (date · title · arrow), used on the home page and /blog.
+// A row lights up on hover: its title slides aside and the arrow comes in.
+// Columns on desktop, stacked on a phone.
 import type { CollectionEntry } from 'astro:content';
 import { formatDate } from '@/lib/blog';
-import { when, note, postRow, postTitle, postArrow } from './classes';
+import Badge from '@/components/ui/Badge.astro';
 
 interface Props {
   posts: CollectionEntry<'blog'>[];
@@ -17,16 +19,25 @@ const { posts } = Astro.props;
 ) : (
   <div>
     {posts.map((post, i) => (
-      <a class={postRow} data-rise data-cursor="Read" style={`--i:${Math.min(i, 4)}`} href={`/blog/${post.id}`}>
-        <time class={when} datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+      <a
+        class="group grid grid-cols-[9rem_1fr_auto] items-center gap-6 rounded-[1.25rem] border-b border-white/14 px-4 py-7 hover:bg-white/7 max-desk:grid-cols-1 max-desk:gap-[0.3rem]"
+        data-rise
+        data-cursor="Read"
+        style={`--i:${Math.min(i, 4)}`}
+        href={`/blog/${post.id}`}
+      >
+        <time class="text-[0.9rem] text-white/70 tabular-nums" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
         <div>
-          <h3 class={postTitle}>
+          <h3 class="text-row font-semibold transition-transform duration-500 ease-glide group-hover:translate-x-3">
             {post.data.title}
-            {post.data.draft && <span class="lg-ph">draft</span>}
+            {post.data.draft && <Badge tone="draft" class="ml-2 align-middle">draft</Badge>}
           </h3>
-          <p class={note}>{post.data.description}</p>
+          <p class="mt-1 max-w-[44rem] text-white/70">{post.data.description}</p>
         </div>
-        <span class={postArrow} aria-hidden="true">→</span>
+        <span
+          class="-translate-x-4 text-[1.5rem] opacity-0 transition-[opacity,translate] duration-500 ease-glide group-hover:translate-x-0 group-hover:opacity-100 max-desk:hidden"
+          aria-hidden="true"
+        >→</span>
       </a>
     ))}
   </div>

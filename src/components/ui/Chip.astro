@@ -1,0 +1,21 @@
+---
+// A small rounded label.
+//   glass   a piece of Liquid Glass (the skills)
+//   flat    a quiet tint, for a list inside a glass surface (what a project is built with)
+import type { HTMLTag } from 'astro/types';
+
+interface Props {
+  variant?: 'glass' | 'flat';
+  as?: HTMLTag;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { variant = 'glass', as: Tag = 'li', class: cls, ...rest } = Astro.props;
+
+const looks = {
+  glass: 'lg-glass rounded-full px-[0.95rem] py-2 text-[0.9rem]',
+  flat: 'rounded-full bg-white/12 px-[0.65rem] py-[0.28rem] text-[0.78rem] leading-[1.2]',
+};
+---
+
+<Tag class:list={[looks[variant], cls]} {...rest}><slot /></Tag>

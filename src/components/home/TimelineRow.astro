@@ -1,0 +1,37 @@
+---
+// A row of a timeline: dates · what (with a note under it) · where (with a
+// detail under it). Columns on desktop, stacked on a phone.
+interface Props {
+  /** The heading's level; an h4 is set a size smaller. */
+  as: 'h3' | 'h4';
+  when: string;
+  title: string;
+  note?: string;
+  where: string;
+  detail?: string;
+  /** Position in the list, for the staggered entrance. */
+  i: number;
+}
+const { as: Heading, when, title, note, where, detail, i } = Astro.props;
+const heading = [Heading === 'h3' ? 'text-[1.5rem]' : 'text-[1.25rem]', 'font-semibold tracking-[-0.02em]'];
+---
+
+<div
+  class="grid grid-cols-[11rem_1fr_auto] items-baseline gap-6 border-b border-white/14 py-[1.6rem] max-desk:grid-cols-1 max-desk:gap-[0.3rem]"
+  data-rise
+  style={`--i:${i}`}
+>
+  <span class="text-[0.9rem] text-white/70 tabular-nums">{when}</span>
+  {note ? (
+    <div>
+      <Heading class:list={heading}>{title}</Heading>
+      <p class="mt-1 max-w-[44rem] text-white/70">{note}</p>
+    </div>
+  ) : (
+    <Heading class:list={heading}>{title}</Heading>
+  )}
+  <span class="text-right text-white/80 max-desk:text-left">
+    {where}
+    {detail && <span class="block text-[0.9rem] text-white/70">{detail}</span>}
+  </span>
+</div>

@@ -1,0 +1,17 @@
+---
+// A small uppercase label with a glowing dot, in its tone's colour
+// (.lg-badge, styles/liquid-glass.css):
+//   status   where a project stands ("In progress")
+//   live     a running copy exists
+//   draft    a post that only shows in development
+import type { HTMLTag } from 'astro/types';
+
+interface Props {
+  tone: 'status' | 'live' | 'draft';
+  as?: HTMLTag;
+  class?: string;
+}
+const { tone, as: Tag = 'span', class: cls } = Astro.props;
+---
+
+<Tag class:list={['lg-badge', cls]} data-tone={tone}><slot /></Tag>

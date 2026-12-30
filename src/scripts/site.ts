@@ -3,6 +3,7 @@ import { mountMotion } from './motion';
 import { mountGlass } from './glass';
 import { mountPointer } from './pointer';
 import { mountProjects } from './projects';
+import { pointerIn } from './util';
 
 const html = document.documentElement;
 
@@ -11,15 +12,18 @@ const onScroll = () => html.toggleAttribute('data-scrolled', window.scrollY > 40
 window.addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
-// Specular sheen follows the pointer across each glass surface
+// Specular sheen follows the pointer across the glass surface it is over, and
+// across whatever asks for the same light with [data-sheen] (a project's tile)
 document.addEventListener(
   'pointermove',
   (e) => {
-    const glass = (e.target as Element | null)?.closest<HTMLElement>('.lg-glass');
-    if (!glass) return;
-    const r = glass.getBoundingClientRect();
-    glass.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
-    glass.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
+    const target = e.target as Element | null;
+    for (const lit of new Set([target?.closest<HTMLElement>('.lg-glass'), target?.closest<HTMLElement>('[data-sheen]')])) {
+      if (!lit) continue;
+      const { x, y } = pointerIn(lit, e);
+      lit.style.setProperty('--mx', `${x * 100}%`);
+      lit.style.setProperty('--my', `${y * 100}%`);
+    }
   },
   { passive: true },
 );

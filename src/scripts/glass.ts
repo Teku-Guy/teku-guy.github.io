@@ -1,4 +1,3 @@
-// @ts-nocheck
 // Real refraction for every .lg-glass surface.
 //
 // Liquid Glass is not frosted glass: it is nearly clear and *bends* what is
@@ -21,7 +20,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 // size on every frame of a morph and comes back to the same sizes often. A lap
 // of the pointer over a few targets touches about 160 sizes, so the cache has
 // to hold more than that to be of use; 256 maps are about 2 MB at most.
-const cache = new Map();
+const cache = new Map<string, string>();
 const CACHE_MAX = 256;
 let uid = 0;
 
@@ -30,7 +29,7 @@ function supportsRefraction() {
 }
 
 // Displacement map for a w×h rounded rectangle with corner radius r.
-function buildMap(w, h, r, bezel) {
+function buildMap(w: number, h: number, r: number, bezel: number) {
   const key = `${w}x${h}x${Math.round(r)}x${Math.round(bezel)}`;
   const hit = cache.get(key);
   if (hit) {
@@ -45,7 +44,7 @@ function buildMap(w, h, r, bezel) {
   canvas.height = h;
   // The pixels are written once and read straight back as a PNG. This keeps
   // the canvas in ordinary memory, so that read does not wait on the GPU.
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   const img = ctx.createImageData(w, h);
   const data = img.data;
   const cx = w / 2, cy = h / 2;
@@ -56,7 +55,7 @@ function buildMap(w, h, r, bezel) {
       const px = x + 0.5 - cx, py = y + 0.5 - cy;
       const ax = Math.abs(px) - hx, ay = Math.abs(py) - hy;
       // Signed distance to the outline, and the outward normal at this pixel
-      let dist, nx, ny;
+      let dist: number, nx: number, ny: number;
       if (ax > 0 && ay > 0) {
         const l = Math.hypot(ax, ay) || 1;
         dist = l - r;
@@ -79,30 +78,32 @@ function buildMap(w, h, r, bezel) {
   }
   ctx.putImageData(img, 0, 0);
   const url = canvas.toDataURL();
-  if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value);
+  if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value!);
   cache.set(key, url);
   return url;
 }
 
-function el(name, attrs) {
+function el<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<string, string | number> = {}) {
   const node = document.createElementNS(SVG_NS, name);
-  for (const k in attrs) node.setAttribute(k, attrs[k]);
+  for (const k in attrs) node.setAttribute(k, String(attrs[k]));
   return node;
 }
 
-const CHANNEL = {
+const CHANNELS = ['r', 'g', 'b'] as const;
+type Channel = (typeof CHANNELS)[number];
+const CHANNEL: Record<Channel, string> = {
   r: '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0',
   g: '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0',
   b: '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0',
 };
 
-function createFilter(defs) {
+function createFilter(defs: SVGDefsElement) {
   const id = `lg-refract-${uid++}`;
   const filter = el('filter', { id, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB', x: 0, y: 0 });
   const image = el('feImage', { x: 0, y: 0, preserveAspectRatio: 'none', result: 'map' });
   filter.appendChild(image);
-  const maps = {};
-  for (const c of ['r', 'g', 'b']) {
+  const maps = {} as Record<Channel, SVGFEDisplacementMapElement>;
+  for (const c of CHANNELS) {
     maps[c] = el('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', xChannelSelector: 'R', yChannelSelector: 'G', result: `d${c}` });
     filter.appendChild(maps[c]);
     filter.appendChild(el('feColorMatrix', { in: `d${c}`, type: 'matrix', values: CHANNEL[c], result: c }));
@@ -113,28 +114,30 @@ function createFilter(defs) {
   return { id, filter, image, maps };
 }
 
-export function mountGlass(scope = document) {
+type Filter = ReturnType<typeof createFilter>;
+
+export function mountGlass(scope: ParentNode = document) {
   // ?refract=off forces the CSS-only fallback, to preview what Safari gets
   if (new URLSearchParams(location.search).get('refract') === 'off') return false;
   if (!supportsRefraction()) return false;
 
   const svg = el('svg', { width: 0, height: 0, 'aria-hidden': 'true' });
   svg.style.cssText = 'position:absolute;width:0;height:0;pointer-events:none';
-  const defs = el('defs', {});
+  const defs = el('defs');
   svg.appendChild(defs);
   document.body.appendChild(svg);
 
-  const state = new WeakMap();
-  const pending = new Set();
+  const state = new WeakMap<HTMLElement, { w: number; h: number; f: Filter; want: string }>();
+  const pending = new Set<HTMLElement>();
   let queued = false;
 
-  function build(node) {
+  function build(node: HTMLElement) {
     const w = Math.round(node.offsetWidth), h = Math.round(node.offsetHeight);
     if (w < 8 || h < 8) return;
-    const st = state.get(node) || {};
+    const st = state.get(node);
     const d = node.dataset;
     const want = `${d.glassBezel || ''}|${d.glassFringe || ''}`;
-    if (st.w === w && st.h === h && st.want === want) return;
+    if (st && st.w === w && st.h === h && st.want === want) return;
 
     const cs = getComputedStyle(node);
     const r = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, w / 2, h / 2);
@@ -148,17 +151,17 @@ export function mountGlass(scope = document) {
     // data-glass-fringe="<0..1>" scales the colour fringe at the rim (1 = full).
     const fringe = d.glassFringe === undefined ? 1 : Math.max(0, Number(d.glassFringe) || 0);
 
-    const f = st.f || createFilter(defs);
-    f.filter.setAttribute('width', w);
-    f.filter.setAttribute('height', h);
-    f.image.setAttribute('width', w);
-    f.image.setAttribute('height', h);
+    const f = st?.f ?? createFilter(defs);
+    for (const sized of [f.filter, f.image]) {
+      sized.setAttribute('width', String(w));
+      sized.setAttribute('height', String(h));
+    }
     f.image.setAttribute('href', buildMap(w, h, r, bezel));
-    f.maps.r.setAttribute('scale', scale);
-    f.maps.g.setAttribute('scale', scale * (1 - 0.07 * fringe));
-    f.maps.b.setAttribute('scale', scale * (1 - 0.14 * fringe));
+    f.maps.r.setAttribute('scale', String(scale));
+    f.maps.g.setAttribute('scale', String(scale * (1 - 0.07 * fringe)));
+    f.maps.b.setAttribute('scale', String(scale * (1 - 0.14 * fringe)));
 
-    if (!st.f) node.style.backdropFilter = `url(#${f.id}) blur(var(--lg-blur)) saturate(var(--lg-sat, 165%)) brightness(var(--lg-bright, 1.07))`;
+    if (!st) node.style.backdropFilter = `url(#${f.id}) blur(var(--lg-blur)) saturate(var(--lg-sat, 165%)) brightness(var(--lg-bright, 1.07))`;
     state.set(node, { w, h, f, want });
   }
 
@@ -168,14 +171,14 @@ export function mountGlass(scope = document) {
     pending.clear();
   }
   const ro = new ResizeObserver((entries) => {
-    entries.forEach((e) => pending.add(e.target));
+    entries.forEach((e) => pending.add(e.target as HTMLElement));
     if (!queued) {
       queued = true;
       requestAnimationFrame(flush);
     }
   });
 
-  scope.querySelectorAll('.lg-glass').forEach((node) => ro.observe(node));
+  scope.querySelectorAll<HTMLElement>('.lg-glass').forEach((node) => ro.observe(node));
   document.documentElement.dataset.refract = '';
   return true;
 }

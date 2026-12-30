@@ -57,6 +57,16 @@ export function mountProjects(root: ParentNode) {
   const details = all('[data-pj-detail]');
   let lastTile: HTMLElement | null = null; // the tile to hand focus back to
 
+  // Everything on the page outside the sheet. While the sheet is open none of
+  // it can be reached, by Tab or by a screen reader: the sheet says it is modal
+  // (aria-modal), and `inert` on the rest is what makes that true.
+  const outside: HTMLElement[] = [];
+  for (let el: HTMLElement = sheet; el !== document.body && el.parentElement; el = el.parentElement) {
+    for (const sibling of el.parentElement.children) {
+      if (sibling !== el && sibling instanceof HTMLElement && !sibling.matches('script, astro-dev-toolbar, [aria-hidden="true"]')) outside.push(sibling);
+    }
+  }
+
   function show(state: Open | null) {
     const isOpen = !!state;
     const wasOpen = sheet!.classList.contains('is-open');
@@ -64,6 +74,7 @@ export function mountProjects(root: ParentNode) {
 
     sheet!.classList.toggle('is-open', isOpen);
     sheet!.inert = !isOpen;
+    for (const el of outside) el.inert = isOpen;
     html.style.overflow = isOpen ? 'hidden' : '';
 
     if (detail) {
@@ -151,19 +162,6 @@ export function mountProjects(root: ParentNode) {
     }
     shown.textContent = String(total);
   });
-
-  // The light on a tile follows the pointer, as it does on the site's glass
-  sheet.addEventListener(
-    'pointermove',
-    (e) => {
-      const tile = (e.target as Element).closest<HTMLElement>('[data-pj-project]');
-      if (!tile) return;
-      const r = tile.getBoundingClientRect();
-      tile.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
-      tile.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
-    },
-    { passive: true },
-  );
 
   // A reload keeps the history entry, so the page can load "inside" the sheet
   // or a project's details: show what the entry says

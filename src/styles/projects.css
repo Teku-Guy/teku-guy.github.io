@@ -154,7 +154,7 @@
 .pj-tile:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .pj-tile-art { position: absolute; inset: 0; z-index: 0; transition: scale 0.7s var(--ease-glide); }
 .pj-tile:hover .pj-tile-art { scale: 1.05; }
-/* Light that follows the pointer across the picture (--mx/--my, set by projects.ts) */
+/* Light that follows the pointer across the picture (--mx/--my, set by scripts/site.ts for [data-sheen]) */
 .pj-tile::before {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.3s;
   background: radial-gradient(55% 70% at var(--mx) var(--my), rgb(255 255 255 / 0.22), transparent 65%);
